@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Trail - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-shield-check"></i> Audit Trail
+</h1>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Action Type</label>
+                <select name="action" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in action_choices %}
+                    <option value="{{ value }}" {% if request.GET.action == value %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">User</label>
+                <select name="user" class="form-select">
+                    <option value="">All</option>
+                    {% for user in users %}
+                    <option value="{{ user }}" {% if request.GET.user == user %}selected{% endif %}>{{ user }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Audit Logs -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Target Record</th>
+                        <th>IP Address</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in page_obj %}
+                    <tr>
+                        <td><small>{{ log.audit_id }}</small></td>
+                        <td><small>{{ log.timestamp|date:"M d, Y g:i A" }}</small></td>
+                        <td>{{ log.user.username|default:"System" }}</td>
+                        <td>
+                            {% if log.action_type == 'CREATE' %}
+                            <span class="badge bg-success">{{ log.get_action_type_display }}</span>
+                            {% elif log.action_type == 'DELETE' %}
+                            <span class="badge bg-danger">{{ log.get_action_type_display }}</span>
+                            {% elif log.action_type == 'APPROVE' %}
+                            <span class="badge bg-primary">{{ log.get_action_type_display }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ log.get_action_type_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ log.target_record }}</small></td>
+                        <td><small>{{ log.ip_address|default:"N/A" }}</small></td>
+                        <td><small class="text-muted">{{ log.details|truncatewords:10 }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted">No audit logs found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

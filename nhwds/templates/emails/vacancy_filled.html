@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vacancy Filled Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #28a745;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+        }
+        .details-box {
+            background-color: white;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Vacancy Filled Successfully</h1>
+    </div>
+    <div class="content">
+        <p>A vacancy at your facility has been successfully filled.</p>
+
+        <div class="details-box">
+            <h3>Vacancy Details</h3>
+            <p><strong>Position:</strong> {{ vacancy.position_title }}</p>
+            <p><strong>Facility:</strong> {{ facility.name }}</p>
+            <p><strong>Location:</strong> {{ facility.province }}, {{ facility.district }}</p>
+        </div>
+
+        <div class="details-box">
+            <h3>Assigned Health Worker</h3>
+            <p><strong>Name:</strong> {{ worker.name }}</p>
+            <p><strong>Qualification:</strong> {{ worker.get_qualification_display }}</p>
+            {% if worker.specialization %}
+            <p><strong>Specialization:</strong> {{ worker.specialization }}</p>
+            {% endif %}
+            <p><strong>Years of Experience:</strong> {{ worker.years_of_experience }}</p>
+            {% if posting.expected_start_date %}
+            <p><strong>Expected Start Date:</strong> {{ posting.expected_start_date|date:"F d, Y" }}</p>
+            {% endif %}
+        </div>
+
+        <p>Please prepare for the new staff member's arrival and ensure all onboarding procedures are ready.</p>
+
+        <div class="footer">
+            <p>This is an automated message from the National Health Worker Deployment System (NHWDS).</p>
+            <p>Ministry of Health and Child Care, Zimbabwe</p>
+        </div>
+    </div>
+</body>
+</html>

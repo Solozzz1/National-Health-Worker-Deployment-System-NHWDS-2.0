@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ worker.name }} - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'worker_list' %}">Health Workers</a></li>
+        <li class="breadcrumb-item active">{{ worker.worker_id }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-person-badge"></i> {{ worker.name }}
+    </h1>
+    <div>
+        <a href="{% url 'worker_update' worker.worker_id %}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a href="{% url 'worker_delete' worker.worker_id %}" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Delete
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Worker Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Worker Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Worker ID:</strong> {{ worker.worker_id }}</p>
+                        <p><strong>Name:</strong> {{ worker.name }}</p>
+                        <p><strong>Qualification:</strong> {{ worker.get_qualification_display }}</p>
+                        <p><strong>Specialization:</strong> {{ worker.specialization|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong>
+                            {% if worker.status == 'AVAILABLE' %}
+                            <span class="badge bg-success">{{ worker.get_status_display }}</span>
+                            {% elif worker.status == 'ASSIGNED' %}
+                            <span class="badge bg-primary">{{ worker.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ worker.get_status_display }}</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Current Facility:</strong>
+                            {% if worker.current_facility %}
+                            <a href="{% url 'facility_detail' worker.current_facility.facility_id %}">{{ worker.current_facility.name }}</a>
+                            {% else %}
+                            Unassigned
+                            {% endif %}
+                        </p>
+                        <p><strong>Province:</strong> {{ worker.province|default:"N/A" }}</p>
+                        <p><strong>District:</strong> {{ worker.district|default:"N/A" }}</p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Hardship Score:</strong> <span class="badge bg-info">{{ worker.hardship_score }}/10</span></p>
+                        <p><strong>Experience:</strong> {{ worker.years_of_experience }} years</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> {{ worker.email|default:"N/A" }}</p>
+                        <p><strong>Phone:</strong> {{ worker.phone_number|default:"N/A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posting History -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Posting History</h5>
+            </div>
+            <div class="card-body">
+                {% if postings %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Posting ID</th>
+                                <th>Facility</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for posting in postings %}
+                            <tr>
+                                <td><a href="{% url 'posting_detail' posting.posting_id %}">{{ posting.posting_id }}</a>
+                                </td>
+                                <td>{{ posting.facility.name }}</td>
+                                <td>
+                                    {% if posting.status == 'APPROVED' %}
+                                    <span class="badge bg-success">{{ posting.get_status_display }}</span>
+                                    {% elif posting.status == 'REJECTED' %}
+                                    <span class="badge bg-danger">{{ posting.get_status_display }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ posting.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ posting.date_posted|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No posting history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Incentives -->
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Incentives</h5>
+            </div>
+            <div class="card-body">
+                {% if incentives %}
+                {% for incentive in incentives %}
+                <div class="mb-3 p-3 border rounded">
+                    <h6>{{ incentive.get_incentive_type_display }}</h6>
+                    <p class="mb-1"><strong>Value:</strong> ${{ incentive.value }}</p>
+                    <p class="mb-1"><small class="text-muted">Applied: {{ incentive.date_applied|date:"M d, Y" }}</small></p>
+                    <span class="badge {% if incentive.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if incentive.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No incentives assigned.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

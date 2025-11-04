@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Facilities - NHWDS{% endblock %}
+
+{% block content %}
+<!-- Healthcare Facilities Header Banner -->
+{% load static %}
+<div class="page-header-banner mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title mb-2">
+                <i class="bi bi-hospital"></i> Health Facilities Network
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle"></i> Comprehensive facility management and monitoring system
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if can_create_facilities %}
+            <a href="{% url 'facility_create' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Add Facility
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Facilities Statistics with Image -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card-mini">
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>{{ facilities.count }}</h4>
+                        <p>Total Facilities</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card-mini">
+                    <div class="stat-icon bg-warning">
+                        <i class="bi bi-geo-fill"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>{{ provinces|length }}</h4>
+                        <p>Provinces</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card-mini">
+                    <div class="stat-icon bg-info">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>{{ facility_type_choices|length }}</h4>
+                        <p>Facility Types</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="facility-image-card">
+            <img src="{% static 'images/image03.jpg' %}" alt="Healthcare Facility" class="img-fluid rounded"
+                style="height: 120px; width: 100%; object-fit: cover;">
+            <div class="image-overlay">
+                <small><i class="bi bi-building"></i> Healthcare Infrastructure</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Name or ID"
+                    value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Facility Type</label>
+                <select name="facility_type" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in facility_type_choices %}
+                    <option value="{{ value }}" {% if request.GET.facility_type == value %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Province</label>
+                <select name="province" class="form-select">
+                    <option value="">All</option>
+                    {% for province in provinces %}
+                    <option value="{{ province }}" {% if request.GET.province == province %}selected{% endif %}>{{
+                        province }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Facilities Table -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Facility ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Province</th>
+                        <th>District</th>
+                        <th>Hardship</th>
+                        <th>Fill Rate</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for facility in page_obj %}
+                    <tr>
+                        <td><strong>{{ facility.facility_id }}</strong></td>
+                        <td><a href="{% url 'facility_detail' facility.facility_id %}">{{ facility.name }}</a></td>
+                        <td>{{ facility.get_facility_type_display }}</td>
+                        <td>{{ facility.province }}</td>
+                        <td>{{ facility.district }}</td>
+                        <td>
+                            {% if facility.hardship_index >= 7 %}
+                            <span class="badge bg-danger">{{ facility.hardship_index }}/10</span>
+                            {% elif facility.hardship_index >= 4 %}
+                            <span class="badge bg-warning">{{ facility.hardship_index }}/10</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ facility.hardship_index }}/10</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar {% if facility.fill_rate >= 80 %}bg-success{% elif facility.fill_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                    style="width: {{ facility.fill_rate }}%">
+                                    {{ facility.fill_rate|floatformat:0 }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'facility_detail' facility.facility_id %}"
+                                class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'facility_update' facility.facility_id %}"
+                                class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted">No facilities found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

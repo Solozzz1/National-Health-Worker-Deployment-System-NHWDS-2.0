@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}NHWA Indicators - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+        <li class="breadcrumb-item active">NHWA Indicators</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    <i class="bi bi-globe"></i> National Health Workforce Accounts (NHWA) Indicators
+</h1>
+
+<div class="alert alert-info">
+    <strong><i class="bi bi-info-circle"></i> About NHWA:</strong> These indicators align with global NHWA standards for
+    monitoring health workforce stock, distribution, flow, and performance.
+</div>
+
+<!-- Stock Indicators -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-people-fill"></i> Stock Indicators</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center p-3 border-end">
+                    <h3 class="text-primary">{{ report.stock_indicators.total_health_workers }}</h3>
+                    <p class="text-muted mb-0 small">Total Health Workers</p>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h6>Breakdown by Qualification</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Doctors:</strong> {{ report.stock_indicators.doctors }}</p>
+                        <p class="mb-1"><strong>Nurses:</strong> {{ report.stock_indicators.nurses }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Midwives:</strong> {{ report.stock_indicators.midwives }}</p>
+                        <p class="mb-1"><strong>Pharmacists:</strong> {{ report.stock_indicators.pharmacists }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Lab Technicians:</strong> {{ report.stock_indicators.lab_technicians }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Distribution Indicators -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-geo-alt-fill"></i> Distribution Indicators</h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <h4 class="text-success">{{ report.distribution_indicators.urban_workers }}</h4>
+                    <p class="text-muted mb-0">Urban Workers</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <h4 class="text-warning">{{ report.distribution_indicators.rural_workers }}</h4>
+                    <p class="text-muted mb-0">Rural Workers</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <h4 class="text-danger">{{ report.distribution_indicators.high_hardship_posts }}</h4>
+                    <p class="text-muted mb-0">High Hardship Posts</p>
+                </div>
+            </div>
+        </div>
+
+        {% if report.distribution_indicators.facility_types %}
+        <h6 class="mt-4">Distribution by Facility Type</h6>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Facility Type</th>
+                    <th class="text-end">Workers Assigned</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ftype, count in report.distribution_indicators.facility_types.items %}
+                <tr>
+                    <td>{{ ftype }}</td>
+                    <td class="text-end"><strong>{{ count }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Flow Indicators -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Flow Indicators</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded mb-3">
+                    <h4 class="text-primary">{{ report.flow_indicators.new_postings_last_year }}</h4>
+                    <p class="text-muted mb-0">New Postings (Last Year)</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded mb-3">
+                    <h4 class="text-success">{{ report.flow_indicators.approved_postings }}</h4>
+                    <p class="text-muted mb-0">Approved Postings</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded mb-3">
+                    <h4 class="text-info">{{ report.flow_indicators.transfers }}</h4>
+                    <p class="text-muted mb-0">Transfers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Indicators -->
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="bi bi-graph-up"></i> Performance Indicators</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6>Average Fill Rate</h6>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar bg-success"
+                        style="width: {{ report.performance_indicators.average_fill_rate }}%">
+                        {{ report.performance_indicators.average_fill_rate }}%
+                    </div>
+                </div>
+                <small class="text-muted">Proportion of filled positions vs capacity</small>
+            </div>
+            <div class="col-md-4">
+                <h6>Vacancy Rate</h6>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar bg-warning"
+                        style="width: {{ report.performance_indicators.vacancy_rate }}%">
+                        {{ report.performance_indicators.vacancy_rate }}%
+                    </div>
+                </div>
+                <small class="text-muted">Proportion of unfilled positions</small>
+            </div>
+            <div class="col-md-4">
+                <h6>Average Time to Fill</h6>
+                <h3 class="text-primary">{{ report.performance_indicators.time_to_fill }} days</h3>
+                <small class="text-muted">Average days from request to approval</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h6><i class="bi bi-info-circle"></i> Key Insights</h6>
+        <ul>
+            <li>Total health workforce: <strong>{{ report.stock_indicators.total_health_workers }}</strong> workers
+                across all qualifications</li>
+            <li>Geographic distribution: <strong>{{ report.distribution_indicators.rural_workers }}</strong> in rural
+                areas, <strong>{{ report.distribution_indicators.urban_workers }}</strong> in urban areas</li>
+            <li>Fill rate performance: <strong>{{ report.performance_indicators.average_fill_rate }}%</strong> of
+                positions filled</li>
+            <li>Workforce flow: <strong>{{ report.flow_indicators.new_postings_last_year }}</strong> new postings in the
+                last year</li>
+        </ul>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'reports_dashboard' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Reports
+    </a>
+</div>
+{% endblock %}

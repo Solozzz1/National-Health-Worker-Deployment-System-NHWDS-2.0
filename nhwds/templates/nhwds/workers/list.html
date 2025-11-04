@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Health Workers - NHWDS{% endblock %}
+
+{% block content %}
+<!-- Healthcare Workers Header Banner -->
+{% load static %}
+<div class="page-header-banner mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title mb-2">
+                <i class="bi bi-people"></i> Health Workers Registry
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle"></i> Manage and monitor healthcare professionals across Zimbabwe
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if can_create_workers %}
+            <a href="{% url 'worker_create' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Add Health Worker
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ workers.count }}</h4>
+                <p>Total Workers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ workers|length }}</h4>
+                <p>Active Workers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-info">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ qualification_choices|length }}</h4>
+                <p>Qualifications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-warning">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ provinces|length }}</h4>
+                <p>Provinces</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Name or ID"
+                    value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Qualification</label>
+                <select name="qualification" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in qualification_choices %}
+                    <option value="{{ value }}" {% if request.GET.qualification == value %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Province</label>
+                <select name="province" class="form-select">
+                    <option value="">All</option>
+                    {% for province in provinces %}
+                    <option value="{{ province }}" {% if request.GET.province == province %}selected{% endif %}>{{
+                        province }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Workers Table -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Worker ID</th>
+                        <th>Name</th>
+                        <th>Qualification</th>
+                        <th>Current Facility</th>
+                        <th>Province</th>
+                        <th>Status</th>
+                        <th>Hardship Score</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for worker in page_obj %}
+                    <tr>
+                        <td><strong>{{ worker.worker_id }}</strong></td>
+                        <td><a href="{% url 'worker_detail' worker.worker_id %}">{{ worker.name }}</a></td>
+                        <td>{{ worker.get_qualification_display }}</td>
+                        <td>{{ worker.current_facility.name|default:"Unassigned" }}</td>
+                        <td>{{ worker.province|default:"N/A" }}</td>
+                        <td>
+                            {% if worker.status == 'AVAILABLE' %}
+                            <span class="badge bg-success">{{ worker.get_status_display }}</span>
+                            {% elif worker.status == 'ASSIGNED' %}
+                            <span class="badge bg-primary">{{ worker.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ worker.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ worker.hardship_score }}/10</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'worker_detail' worker.worker_id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'worker_update' worker.worker_id %}" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted">No health workers found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

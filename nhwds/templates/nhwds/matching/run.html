@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Matching Engine - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-cpu"></i> Automated Matching Engine
+</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <h3>{{ open_vacancies }}</h3>
+                <p class="mb-0">Open Vacancies</p>
+                <small class="text-muted"><i class="bi bi-clipboard-check"></i> Ready for matching</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h3>{{ available_workers }}</h3>
+                <p class="mb-0">Available Workers</p>
+                <small class="text-muted"><i class="bi bi-people"></i> Ready for assignment</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> Matching Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle"></i> How It Works</h6>
+                    <p class="mb-0">
+                        The matching algorithm uses a weighted scoring system that considers:
+                    </p>
+                    <ul class="mb-0 mt-2">
+                        <li><strong>Hardship Compatibility (50%)</strong>: Worker's tolerance vs facility hardship</li>
+                        <li><strong>Facility Hardship (30%)</strong>: Priority to high-hardship facilities</li>
+                        <li><strong>Workload (20%)</strong>: Workload distribution considerations</li>
+                    </ul>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="min_score" class="form-label">Minimum Matching Score (0-10)</label>
+                        <input type="number" class="form-control" id="min_score" name="min_score" value="3.0" min="0"
+                            max="10" step="0.1" required>
+                        <small class="form-text text-muted">
+                            Only matches with scores above this threshold will be created.
+                            Lower values create more matches but may be less ideal.
+                        </small>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" class="form-check-input" id="auto_approve" name="auto_approve">
+                        <label class="form-check-label" for="auto_approve">
+                            <strong>Auto-approve generated postings</strong><br>
+                            <small class="text-muted">
+                                If checked, postings will be automatically approved.
+                                Otherwise, they will be created with "Requested" status for manual review.
+                            </small>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-play-circle"></i> Run Matching Algorithm
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Best Practices</h5>
+            </div>
+            <div class="card-body">
+                <ul class="small">
+                    <li>Review vacancy details before running matching</li>
+                    <li>Ensure worker data is up-to-date</li>
+                    <li>Start with a moderate threshold (3.0-5.0)</li>
+                    <li>Review auto-generated postings before approval</li>
+                    <li>Run matching quarterly for best results</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calculator"></i> Scoring Formula</h5>
+            </div>
+            <div class="card-body">
+                <p class="small mb-0">
+                    <code>
+                        Score = (0.5 × HardshipCompat) + (0.3 × FacilityHardship) + (0.2 × Workload)
+                    </code>
+                </p>
+                <p class="small text-muted mt-2 mb-0">
+                    Plus bonuses for experience and location preference match.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

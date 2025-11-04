@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit User - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'user_management' %}">User Management</a></li>
+        <li class="breadcrumb-item active">Edit User</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-fill-gear"></i> Edit User: {{ edit_user.username }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   value="{{ edit_user.username }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="{{ edit_user.email }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name"
+                                   value="{{ edit_user.first_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name"
+                                   value="{{ edit_user.last_name }}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
+                            <select class="form-select" id="role" name="role" required>
+                                {% for role_value, role_label in role_choices %}
+                                <option value="{{ role_value }}" {% if role_value == edit_profile.role %}selected{% endif %}>
+                                    {{ role_label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="phone_number" name="phone_number"
+                                   value="{{ edit_profile.phone_number }}" placeholder="+263...">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="province" class="form-label">Province</label>
+                            <select class="form-select" id="province" name="province">
+                                <option value="">---------</option>
+                                {% for province in provinces %}
+                                <option value="{{ province }}" {% if edit_profile.province == province %}selected{% endif %}>
+                                    {{ province }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="district" class="form-label">District</label>
+                            <input type="text" class="form-control" id="district" name="district"
+                                   value="{{ edit_profile.district }}" placeholder="e.g., Harare Urban">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="is_active" name="is_active"
+                                   {% if edit_user.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">
+                                <strong>Account Active</strong>
+                                <small class="d-block text-muted">Uncheck to disable user login</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Save Changes
+                            </button>
+                            <a href="{% url 'user_management' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                        <a href="{% url 'user_reset_password' edit_user.id %}" class="btn btn-warning">
+                            <i class="bi bi-key-fill"></i> Reset Password
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

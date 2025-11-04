@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posting Rejected</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #dc3545;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+        }
+        .details-box {
+            background-color: white;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .reason-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Posting Request Rejected</h1>
+    </div>
+    <div class="content">
+        <p>Your posting request has been rejected by the reviewing administrator.</p>
+
+        <div class="details-box">
+            <h3>Posting Details</h3>
+            <p><strong>Posting ID:</strong> {{ posting.posting_id }}</p>
+            <p><strong>Health Worker:</strong> {{ worker.name }}</p>
+            <p><strong>Requested Facility:</strong> {{ facility.name }}</p>
+            <p><strong>Reviewed By:</strong> {{ reviewed_by.username }}</p>
+        </div>
+
+        {% if rejection_reason %}
+        <div class="reason-box">
+            <h4>Rejection Reason:</h4>
+            <p>{{ rejection_reason }}</p>
+        </div>
+        {% endif %}
+
+        <p>Please contact the administrator for more information or to submit a revised request.</p>
+
+        <div class="footer">
+            <p>This is an automated message from the National Health Worker Deployment System (NHWDS).</p>
+            <p>Ministry of Health and Child Care, Zimbabwe</p>
+        </div>
+    </div>
+</body>
+</html>

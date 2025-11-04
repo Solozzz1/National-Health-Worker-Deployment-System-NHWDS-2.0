@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Vacancies - NHWDS{% endblock %}
+
+{% block content %}
+<!-- Vacancies Header Banner -->
+{% load static %}
+<div class="page-header-banner mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title mb-2">
+                <i class="bi bi-clipboard-check"></i> Vacancy Management
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle"></i> Monitor and manage open positions across healthcare facilities
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if can_create_postings %}
+            <a href="{% url 'vacancy_create' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Add Vacancy
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Vacancy Statistics -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-warning">
+                <i class="bi bi-clipboard-x"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ vacancies.count }}</h4>
+                <p>Open Vacancies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-danger">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ critical_count|default:0 }}</h4>
+                <p>Critical Positions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ filled_count|default:0 }}</h4>
+                <p>Recently Filled</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Vacancies Table -->
+<div class="card">
+    <div class="card-body">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Vacancy ID</th>
+                        <th>Position</th>
+                        <th>Facility</th>
+                        <th>Province</th>
+                        <th>Required Qualification</th>
+                        <th>Status</th>
+                        <th>Date Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vacancy in page_obj %}
+                    <tr>
+                        <td><strong>{{ vacancy.vacancy_id }}</strong></td>
+                        <td>{{ vacancy.position_title }}</td>
+                        <td>
+                            {% if vacancy.facility %}
+                            <a href="{% url 'facility_detail' vacancy.facility.facility_id %}">{{ vacancy.facility.name }}</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ vacancy.facility.province }}</td>
+                        <td>{{ vacancy.get_required_qualification_display }}</td>
+                        <td>
+                            {% if vacancy.status == 'OPEN' %}
+                            <span class="badge bg-warning">{{ vacancy.get_status_display }}</span>
+                            {% elif vacancy.status == 'FILLED' %}
+                            <span class="badge bg-success">{{ vacancy.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ vacancy.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ vacancy.created_on|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted">No vacancies found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

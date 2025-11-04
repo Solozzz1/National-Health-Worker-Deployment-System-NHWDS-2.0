@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posting Approved</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #28a745;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+        }
+        .details-box {
+            background-color: white;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✓ Posting Approved</h1>
+    </div>
+    <div class="content">
+        <p>Good news! Your posting request has been approved.</p>
+
+        <div class="details-box">
+            <h3>Assignment Details</h3>
+            <p><strong>Posting ID:</strong> {{ posting.posting_id }}</p>
+            <p><strong>Health Worker:</strong> {{ worker.name }}</p>
+            <p><strong>New Facility:</strong> {{ facility.name }}</p>
+            <p><strong>Location:</strong> {{ facility.province }}, {{ facility.district }}</p>
+            <p><strong>Approved By:</strong> {{ approved_by.username }}</p>
+            <p><strong>Approval Date:</strong> {{ posting.date_approved|date:"F d, Y H:i" }}</p>
+        </div>
+
+        <p>The health worker should report to the new facility as soon as possible.</p>
+
+        <div class="footer">
+            <p>This is an automated message from the National Health Worker Deployment System (NHWDS).</p>
+            <p>Ministry of Health and Child Care, Zimbabwe</p>
+        </div>
+    </div>
+</body>
+</html>

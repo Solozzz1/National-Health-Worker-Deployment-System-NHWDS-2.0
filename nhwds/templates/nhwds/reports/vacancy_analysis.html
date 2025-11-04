@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Vacancy Analysis - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+        <li class="breadcrumb-item active">Vacancy Analysis</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    <i class="bi bi-clipboard-data"></i> Vacancy Analysis Report
+</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body text-center">
+                <h2>{{ report.total_vacancies }}</h2>
+                <p class="mb-0">Total Vacancies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body text-center">
+                <h2>{{ report.open_vacancies }}</h2>
+                <p class="mb-0">Open Vacancies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <h2>{{ report.filled_vacancies }}</h2>
+                <p class="mb-0">Filled Vacancies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body text-center">
+                <h2>{{ report.high_hardship_vacancies }}</h2>
+                <p class="mb-0">High Hardship</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Vacancies by Province</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Province</th>
+                            <th class="text-center">Open</th>
+                            <th class="text-center">Filled</th>
+                            <th class="text-center">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for province, data in report.by_province.items %}
+                        <tr>
+                            <td><strong>{{ province }}</strong></td>
+                            <td class="text-center"><span class="badge bg-warning">{{ data.open }}</span></td>
+                            <td class="text-center"><span class="badge bg-success">{{ data.filled }}</span></td>
+                            <td class="text-center">{{ data.open|add:data.filled }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Open Vacancies by Qualification</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Qualification</th>
+                            <th class="text-end">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for qual, count in report.by_qualification.items %}
+                        <tr>
+                            <td>{{ qual }}</td>
+                            <td class="text-end"><strong class="text-warning">{{ count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-hospital"></i> Open Vacancies by Facility Type</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for ftype, count in report.by_facility_type.items %}
+                    <div class="col-md-4 mb-3">
+                        <div class="border rounded p-3">
+                            <h4 class="text-primary">{{ count }}</h4>
+                            <p class="text-muted mb-0">{{ ftype }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6><i class="bi bi-geo-alt-fill"></i> Rural vs Urban Vacancies</h6>
+                <div class="mb-3">
+                    <p class="mb-1">Rural Facilities (Clinics & Rural Health Centers)</p>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-warning"
+                            style="width: {% widthratio report.rural_vacancies report.open_vacancies 100 %}%">
+                            {{ report.rural_vacancies }} vacancies
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6><i class="bi bi-exclamation-triangle-fill"></i> Priority Areas</h6>
+                <p><strong>High Hardship Vacancies:</strong> {{ report.high_hardship_vacancies }}</p>
+                <p class="mb-0 small text-muted">Facilities with hardship index ≥ 7.0 requiring immediate attention</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'reports_dashboard' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Reports
+    </a>
+</div>
+{% endblock %}

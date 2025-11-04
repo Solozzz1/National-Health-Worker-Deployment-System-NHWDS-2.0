@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Matching Results - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-check-circle"></i> Matching Results
+</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <h3>{{ results.total_vacancies }}</h3>
+                <p class="mb-0">Total Vacancies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h3>{{ results.matches_found }}</h3>
+                <p class="mb-0">Matches Found</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <h3>{{ results.unmatched_vacancies }}</h3>
+                <p class="mb-0">Unmatched</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <h3>{{ results.match_rate|floatformat:1 }}%</h3>
+                <p class="mb-0">Match Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if results.matches_found > 0 %}
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-list-check"></i> Generated Matches ({{ results.matches_found }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            <strong>Success!</strong> {{ results.postings_created }} posting(s) created successfully.
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Worker</th>
+                        <th>Qualification</th>
+                        <th>Facility</th>
+                        <th>Province</th>
+                        <th>Matching Score</th>
+                        <th>Posting ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in results.matches %}
+                    <tr>
+                        <td><a href="{% url 'worker_detail' match.worker.worker_id %}">{{ match.worker.name }}</a></td>
+                        <td>{{ match.worker.get_qualification_display }}</td>
+                        <td><a href="{% url 'facility_detail' match.facility.facility_id %}">{{ match.facility.name
+                                }}</a></td>
+                        <td>{{ match.facility.province }}</td>
+                        <td><span class="badge bg-info">{{ match.score }}/10</span></td>
+                        <td>
+                            {% for posting in results.postings %}
+                            {% if posting.worker == match.worker and posting.facility == match.facility %}
+                            <a href="{% url 'posting_detail' posting.posting_id %}">{{ posting.posting_id }}</a>
+                            {% endif %}
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Statistics</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p><strong>Average Score:</strong> <span class="badge bg-primary">{{
+                        results.statistics.average_score|floatformat:2 }}/10</span></p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Highest Score:</strong> <span class="badge bg-success">{{ results.statistics.highest_score
+                        }}/10</span></p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Lowest Score:</strong> <span class="badge bg-warning">{{ results.statistics.lowest_score
+                        }}/10</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>No Matches Found</strong><br>
+    No suitable matches could be generated. This may be because:
+    <ul class="mb-0 mt-2">
+        <li>No available workers match the required qualifications</li>
+        <li>The minimum score threshold is too high</li>
+        <li>All vacancies are already filled</li>
+    </ul>
+</div>
+{% endif %}
+
+{% if results.unmatched_vacancies > 0 %}
+<div class="card mt-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Unmatched Vacancies ({{ results.unmatched_vacancies
+            }})</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">These vacancies could not be matched automatically. Consider:</p>
+        <ul>
+            <li>Recruiting additional staff with required qualifications</li>
+            <li>Adjusting minimum score threshold</li>
+            <li>Manual posting creation</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'posting_list' %}" class="btn btn-primary">
+        <i class="bi bi-list"></i> View All Postings
+    </a>
+    <a href="{% url 'run_matching' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-repeat"></i> Run Again
+    </a>
+</div>
+{% endblock %}

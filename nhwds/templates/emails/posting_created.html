@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Posting Request</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #0056b3;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+        }
+        .details-box {
+            background-color: white;
+            border-left: 4px solid #0056b3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>New Posting Request Created</h1>
+    </div>
+    <div class="content">
+        <p>A new posting request has been created in the NHWDS system.</p>
+
+        <div class="details-box">
+            <h3>Posting Details</h3>
+            <p><strong>Posting ID:</strong> {{ posting.posting_id }}</p>
+            <p><strong>Health Worker:</strong> {{ worker.name }}</p>
+            <p><strong>Qualification:</strong> {{ worker.get_qualification_display }}</p>
+            <p><strong>Destination Facility:</strong> {{ facility.name }}</p>
+            <p><strong>Location:</strong> {{ facility.province }}, {{ facility.district }}</p>
+            <p><strong>Status:</strong> {{ posting.get_status_display }}</p>
+            {% if posting.matching_score %}
+            <p><strong>Matching Score:</strong> {{ posting.matching_score }}</p>
+            {% endif %}
+        </div>
+
+        <p>This posting requires approval from an administrator before it can be confirmed.</p>
+
+        <div class="footer">
+            <p>This is an automated message from the National Health Worker Deployment System (NHWDS).</p>
+            <p>Ministry of Health and Child Care, Zimbabwe</p>
+        </div>
+    </div>
+</body>
+</html>

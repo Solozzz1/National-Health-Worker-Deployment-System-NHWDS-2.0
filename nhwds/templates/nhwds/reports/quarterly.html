@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Quarterly Report - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+        <li class="breadcrumb-item active">Quarterly Posting Report</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    <i class="bi bi-calendar-range"></i> Quarterly Posting Report
+</h1>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Report Period: {{ report.period }}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center p-3">
+                    <h2 class="text-primary">{{ report.total_postings }}</h2>
+                    <p class="text-muted mb-0">Total Postings</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3">
+                    <h2 class="text-success">{{ report.approved_postings }}</h2>
+                    <p class="text-muted mb-0">Approved</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3">
+                    <h2 class="text-danger">{{ report.rejected_postings }}</h2>
+                    <p class="text-muted mb-0">Rejected</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3">
+                    <h2 class="text-warning">{{ report.pending_postings }}</h2>
+                    <p class="text-muted mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Postings by Province</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Province</th>
+                            <th class="text-end">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for province, count in report.by_province.items %}
+                        <tr>
+                            <td>{{ province }}</td>
+                            <td class="text-end"><strong>{{ count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Postings by Qualification</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Qualification</th>
+                            <th class="text-end">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for qual, count in report.by_qualification.items %}
+                        <tr>
+                            <td>{{ qual }}</td>
+                            <td class="text-end"><strong>{{ count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Average Time to Approval</h5>
+    </div>
+    <div class="card-body">
+        <h2 class="text-primary">{{ report.average_time_to_approval }} days</h2>
+        <p class="text-muted mb-0">Average time from posting request to approval</p>
+    </div>
+</div>
+
+{% if report.postings %}
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-list"></i> Posting Details</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>Posting ID</th>
+                        <th>Worker</th>
+                        <th>Qualification</th>
+                        <th>Facility</th>
+                        <th>Province</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for posting in report.postings %}
+                    <tr>
+                        <td>{{ posting.posting_id }}</td>
+                        <td>{{ posting.worker_name }}</td>
+                        <td>{{ posting.worker_qualification }}</td>
+                        <td>{{ posting.facility_name }}</td>
+                        <td>{{ posting.province }}</td>
+                        <td>
+                            {% if posting.status == 'Approved' %}
+                            <span class="badge bg-success">{{ posting.status }}</span>
+                            {% elif posting.status == 'Rejected' %}
+                            <span class="badge bg-danger">{{ posting.status }}</span>
+                            {% else %}
+                            <span class="badge bg-warning">{{ posting.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ posting.date_posted }}</td>
+                        <td>{{ posting.matching_score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'reports_dashboard' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Reports
+    </a>
+</div>
+{% endblock %}

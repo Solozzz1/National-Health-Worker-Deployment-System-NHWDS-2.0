@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Reports Dashboard - NHWDS{% endblock %}
+
+{% block content %}
+<!-- Reports Header with Image -->
+{% load static %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Province</label>
+                        <select name="province" class="form-select">
+                            <option value="">All</option>
+                            {% for province in provinces %}
+                            <option value="{{ province }}" {% if request.GET.province == province %}selected{% endif %}>{{ province }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-search"></i> Apply
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="page-header-banner">
+            <h1 class="page-title mb-2">
+                <i class="bi bi-file-earmark-bar-graph"></i> Advanced Analytics & Reports
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle"></i> Comprehensive reporting and analytics for data-driven decision making
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="facility-image-card">
+            <img src="{% static 'images/imgae02.jpg' %}" alt="Healthcare Analytics" class="img-fluid rounded"
+                style="height: 120px; width: 100%; object-fit: cover;">
+            <div class="image-overlay">
+                <small><i class="bi bi-graph-up"></i> Data-Driven Insights</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-primary">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="stat-content">
+                <h4>4</h4>
+                <p>Report Types</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-success">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="stat-content">
+                <h4>NHWA</h4>
+                <p>Compliant</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-info">
+                <i class="bi bi-download"></i>
+            </div>
+            <div class="stat-content">
+                <h4>CSV</h4>
+                <p>Export Ready</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-warning">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-content">
+                <h4>Real-time</h4>
+                <p>Data Updates</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Quarterly Posting Report</h5>
+            </div>
+            <div class="card-body">
+                <p>Comprehensive quarterly analysis of all posting activities, approvals, and distribution across
+                    provinces.</p>
+                <ul class="mb-3">
+                    <li>Total postings by quarter</li>
+                    <li>Approval rates and timelines</li>
+                    <li>Province-wise distribution</li>
+                    <li>Qualification analysis</li>
+                </ul>
+                <a href="{% url 'quarterly_report' %}{% if request.GET.province %}?province={{ request.GET.province }}{% endif %}" class="btn btn-primary">
+                    <i class="bi bi-file-text"></i> Generate Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Vacancy Analysis</h5>
+            </div>
+            <div class="card-body">
+                <p>Detailed analysis of open and filled vacancies across the healthcare system.</p>
+                <ul class="mb-3">
+                    <li>Vacancy trends by province</li>
+                    <li>High hardship area gaps</li>
+                    <li>Qualification requirements</li>
+                    <li>Facility type breakdown</li>
+                </ul>
+                <a href="{% url 'vacancy_analysis' %}{% if request.GET.province %}?province={{ request.GET.province }}{% endif %}" class="btn btn-warning">
+                    <i class="bi bi-file-text"></i> Generate Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Workforce Distribution</h5>
+            </div>
+            <div class="card-body">
+                <p>Complete analysis of health worker distribution and facility staffing levels.</p>
+                <ul class="mb-3">
+                    <li>Workers by province and qualification</li>
+                    <li>Facility fill rates</li>
+                    <li>High hardship assignments</li>
+                    <li>Average experience metrics</li>
+                </ul>
+                <a href="{% url 'workforce_distribution' %}{% if request.GET.province %}?province={{ request.GET.province }}{% endif %}" class="btn btn-success">
+                    <i class="bi bi-file-text"></i> Generate Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-globe"></i> NHWA Indicators</h5>
+            </div>
+            <div class="card-body">
+                <p>National Health Workforce Accounts (NHWA) aligned indicators and statistics.</p>
+                <ul class="mb-3">
+                    <li>Stock indicators</li>
+                    <li>Distribution indicators</li>
+                    <li>Flow indicators</li>
+                    <li>Performance metrics</li>
+                </ul>
+                <a href="{% url 'nhwa_indicators' %}{% if request.GET.province %}?province={{ request.GET.province }}{% endif %}" class="btn btn-info">
+                    <i class="bi bi-file-text"></i> Generate Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-download"></i> Data Export Options</h5>
+            </div>
+            <div class="card-body">
+                <p>Export comprehensive data for external analysis and reporting:</p>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'export_workers' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Export All Workers (CSV)
+                    </a>
+                    <a href="{% url 'export_facilities' %}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Export All Facilities (CSV)
+                    </a>
+                    <a href="{% url 'export_postings' %}" class="btn btn-outline-warning">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Export All Postings (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

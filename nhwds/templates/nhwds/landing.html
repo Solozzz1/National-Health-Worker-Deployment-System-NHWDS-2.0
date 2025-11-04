@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NHWDS - National Health Worker Deployment System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(102, 126, 234, 0.02) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            color: #2c3e50;
+            position: relative;
+            animation: fadeIn 1s ease-in;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .hero-content {
+            text-align: center;
+            padding: 2rem;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .hero-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            color: #667eea;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .lead {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn-hero {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            margin: 10px;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: 2px solid #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            background: #5a6fd8;
+            border-color: #5a6fd8;
+        }
+
+        .btn-hero.btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-hero.btn-outline:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .features {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-top: 3rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .feature-item h5 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-item p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .credentials-box {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(102, 126, 234, 0.15);
+        }
+
+        .credentials-box code {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 4px 8px;
+            border-radius: 5px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .badge-powered {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            color: #667eea;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        /* Healthcare Showcase Styles */
+        .healthcare-showcase {
+            margin: 4rem 0;
+        }
+
+        .showcase-image {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+            transition: transform 0.3s ease;
+            height: 300px;
+        }
+
+        .showcase-image:hover {
+            transform: translateY(-10px);
+        }
+
+        .showcase-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .showcase-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .showcase-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(102, 126, 234, 0.9));
+            color: white;
+            padding: 2rem 1.5rem 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .showcase-image:hover .showcase-overlay {
+            transform: translateY(0);
+        }
+
+        .showcase-overlay h5 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .showcase-overlay p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* Image Styles */
+        .hero-image-left {
+            position: absolute;
+            left: 5%;
+            top: 15%;
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            opacity: 0.9;
+            transition: all 0.3s ease;
+            z-index: 1;
+            border: 3px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .hero-image-right {
+            position: absolute;
+            right: 5%;
+            top: 15%;
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            opacity: 0.9;
+            transition: all 0.3s ease;
+            z-index: 1;
+            border: 3px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .hero-image-left:hover,
+        .hero-image-right:hover {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 1200px) {
+
+            .hero-image-left,
+            .hero-image-right {
+                width: 150px;
+                height: 150px;
+                top: 20%;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            .hero-image-left,
+            .hero-image-right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .btn-hero {
+                padding: 12px 30px;
+                font-size: 1rem;
+                margin: 5px;
+            }
+
+            .features {
+                padding: 1.5rem;
+            }
+
+            .feature-item {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero-section">
+        <!-- Hero Images -->
+        {% load static %}
+        <img src="{% static 'images/image01.jpg' %}" alt="Healthcare Workers in Zimbabwe" class="hero-image-left">
+        <img src="{% static 'images/image03.jpg' %}" alt="Rural Health Facility" class="hero-image-right">
+
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-icon">
+                    <i class="bi bi-hospital-fill"></i>
+                </div>
+
+                <h1 class="hero-title">NHWDS</h1>
+                <p class="hero-subtitle">National Health Worker Deployment System</p>
+                <p class="lead">Automating and digitizing health worker deployment across Zimbabwe<br>
+                    <small>Ministry of Health and Child Care (MOHCC)</small>
+                </p>
+
+                <div class="mt-4">
+                    <a href="{% url 'login' %}" class="btn btn-hero">
+                        <i class="bi bi-box-arrow-in-right"></i> Access System
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-hero btn-outline">
+                        <i class="bi bi-person-circle"></i> Login
+                    </a>
+                </div>
+
+                <!-- Healthcare Showcase Section -->
+                <div class="healthcare-showcase mt-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="showcase-image">
+                                <img src="{% static 'images/image04.jpg' %}" alt="Healthcare Excellence"
+                                    class="img-fluid rounded">
+                                <div class="showcase-overlay">
+                                    <h5>Healthcare Excellence</h5>
+                                    <p>Connecting skilled professionals with communities in need</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="showcase-image">
+                                <img src="{% static 'images/imgae02.jpg' %}" alt="Rural Healthcare"
+                                    class="img-fluid rounded">
+                                <div class="showcase-overlay">
+                                    <h5>Rural Healthcare</h5>
+                                    <p>Ensuring quality care reaches every corner of Zimbabwe</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="features">
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <h5>Worker Management</h5>
+                                <p>Complete health worker registry with 150+ records</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-hospital"></i>
+                                </div>
+                                <h5>Facility Tracking</h5>
+                                <p>Monitor facilities across all 10 provinces</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-cpu-fill"></i>
+                                </div>
+                                <h5>Smart Matching</h5>
+                                <p>AI-powered vacancy-to-worker matching engine</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <h5>NHWA Analytics</h5>
+                                <p>Real-time dashboards and comprehensive reporting</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </div>
+                                <h5>Workflow Automation</h5>
+                                <p>Digital approval workflow for postings</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-cash-coin"></i>
+                                </div>
+                                <h5>Incentive Tracking</h5>
+                                <p>Monitor hardship allowances and benefits</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <h5>Audit Trail</h5>
+                                <p>Complete transparency and accountability</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-file-earmark-bar-graph"></i>
+                                </div>
+                                <h5>Export & Reports</h5>
+                                <p>CSV exports and quarterly reports</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="credentials-box">
+                    <strong><i class="bi bi-info-circle"></i> Demo Credentials Available:</strong><br>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark me-2">Admin</span>
+                        Username: <code>admin</code> / Password: <code>admin123</code>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark me-2">HR Officer</span>
+                        Username: <code>hr_officer</code> / Password: <code>hr123</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="badge-powered">
+        <i class="bi bi-lightning-charge-fill"></i> Powered by Django 4.2 & Bootstrap 5
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

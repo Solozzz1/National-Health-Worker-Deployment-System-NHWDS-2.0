@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+---
+Focus strictly on core development features, code logic, and functional modules only.
+Do not include or modify deployment scripts, container setups, CI/CD configurations, or environment-specific files.
+Avoid adding any complex build system configurations or production-level optimizations.
+Configuration for development should remain minimal and lightweight, avoiding rigid or restrictive setups.
+Postpone all infrastructure, deployment, or production environment adjustments until the project reaches a stable or release-ready stage.
+Keep all changes flexible and easy to adapt or revert, prioritizing rapid iteration.
+Clearly flag any suggestions related to deployment or environment configuration with a note to skip them.

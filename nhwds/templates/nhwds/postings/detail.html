@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Posting {{ posting.posting_id }} - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'posting_list' %}">Postings</a></li>
+        <li class="breadcrumb-item active">{{ posting.posting_id }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-file-text"></i> Posting {{ posting.posting_id }}
+    </h1>
+    {% if posting.status == 'REQUESTED' %}
+    <a href="{% url 'posting_review' posting.posting_id %}" class="btn btn-warning">
+        <i class="bi bi-check-circle"></i> Review & Approve
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Posting Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Posting ID:</strong> {{ posting.posting_id }}</p>
+                        <p><strong>Worker:</strong> <a href="{% url 'worker_detail' posting.worker.worker_id %}">{{ posting.worker.name }}</a></p>
+                        <p><strong>Qualification:</strong> {{ posting.worker.get_qualification_display }}</p>
+                        <p><strong>Facility:</strong> <a href="{% url 'facility_detail' posting.facility.facility_id %}">{{ posting.facility.name }}</a></p>
+                        <p><strong>Facility Type:</strong> {{ posting.facility.get_facility_type_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong>
+                            {% if posting.status == 'APPROVED' %}
+                            <span class="badge bg-success">{{ posting.get_status_display }}</span>
+                            {% elif posting.status == 'REJECTED' %}
+                            <span class="badge bg-danger">{{ posting.get_status_display }}</span>
+                            {% elif posting.status == 'REQUESTED' %}
+                            <span class="badge bg-warning">{{ posting.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge bg-info">{{ posting.get_status_display }}</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Date Posted:</strong> {{ posting.date_posted|date:"F d, Y g:i A" }}</p>
+                        <p><strong>Requested By:</strong> {{ posting.requested_by.get_full_name|default:posting.requested_by.username }}</p>
+                        {% if posting.matching_score %}
+                        <p><strong>Matching Score:</strong> <span class="badge bg-info">{{ posting.matching_score }}/10</span></p>
+                        {% endif %}
+                        {% if posting.expected_start_date %}
+                        <p><strong>Expected Start:</strong> {{ posting.expected_start_date|date:"F d, Y" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if posting.notes %}
+                <hr>
+                <p><strong>Notes:</strong></p>
+                <p class="bg-light p-3 rounded">{{ posting.notes }}</p>
+                {% endif %}
+
+                {% if posting.status == 'APPROVED' %}
+                <hr>
+                <div class="alert alert-success">
+                    <p class="mb-0"><strong>Approved by:</strong> {{ posting.approved_by.get_full_name|default:posting.approved_by.username }}</p>
+                    <p class="mb-0"><strong>Approval Date:</strong> {{ posting.date_approved|date:"F d, Y g:i A" }}</p>
+                </div>
+                {% elif posting.status == 'REJECTED' %}
+                <hr>
+                <div class="alert alert-danger">
+                    <p class="mb-0"><strong>Rejected by:</strong> {{ posting.reviewed_by.get_full_name|default:posting.reviewed_by.username }}</p>
+                    <p class="mb-0"><strong>Rejection Date:</strong> {{ posting.date_reviewed|date:"F d, Y g:i A" }}</p>
+                    {% if posting.rejection_reason %}
+                    <p class="mb-0 mt-2"><strong>Reason:</strong> {{ posting.rejection_reason }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Timeline -->
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Timeline</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="mb-3">
+                        <p class="mb-0"><strong>Requested</strong></p>
+                        <small class="text-muted">{{ posting.date_posted|date:"M d, Y g:i A" }}</small>
+                        <p class="small">By {{ posting.requested_by.username }}</p>
+                    </div>
+
+                    {% if posting.date_reviewed %}
+                    <div class="mb-3">
+                        <p class="mb-0"><strong>Reviewed</strong></p>
+                        <small class="text-muted">{{ posting.date_reviewed|date:"M d, Y g:i A" }}</small>
+                        <p class="small">By {{ posting.reviewed_by.username }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if posting.date_approved %}
+                    <div class="mb-3">
+                        <p class="mb-0"><strong>Approved</strong></p>
+                        <small class="text-muted">{{ posting.date_approved|date:"M d, Y g:i A" }}</small>
+                        <p class="small">By {{ posting.approved_by.username }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

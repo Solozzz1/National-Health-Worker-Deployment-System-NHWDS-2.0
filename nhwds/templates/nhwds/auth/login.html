@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Login - NHWDS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+    }
+
+    .login-image-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)),
+        url('{% load static %}{% static "images/image01.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        padding: 3rem;
+    }
+
+    .login-image-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .login-image-section p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        max-width: 400px;
+        text-align: center;
+    }
+
+    .login-form-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        padding: 2rem;
+    }
+
+    .feature-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        margin: 0.5rem;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 991px) {
+        .login-image-section {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block non_auth_content %}
+<div class="login-container">
+    <div class="row w-100 g-0">
+        <div class="col-lg-7 login-image-section">
+            <div class="text-center">
+                <i class="bi bi-hospital-fill" style="font-size: 4rem; margin-bottom: 1.5rem;"></i>
+                <h1>Welcome to NHWDS</h1>
+                <p class="mb-4">National Health Worker Deployment System - Transforming healthcare workforce management
+                    across Zimbabwe</p>
+
+                <div class="mt-4">
+                    <div class="feature-badge">
+                        <i class="bi bi-people-fill"></i> Centralized Worker Registry
+                    </div>
+                    <div class="feature-badge">
+                        <i class="bi bi-diagram-3-fill"></i> Automated Matching
+                    </div>
+                    <div class="feature-badge">
+                        <i class="bi bi-graph-up"></i> Analytics & Reports
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 login-form-section">
+            <div class="w-100" style="max-width: 400px;">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-hospital text-primary" style="font-size: 3rem;"></i>
+                            <h2 class="fw-bold mt-3">NHWDS</h2>
+                            <p class="text-muted">National Health Worker Deployment System</p>
+                        </div>
+
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" required
+                                        autofocus>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <a href="{% url 'password_reset_request' %}" class="text-decoration-none">
+                                <small>Forgot your password?</small>
+                            </a>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- <div class="text-center">
+                            <small class="text-muted">
+                                Default credentials: <br>
+                                <strong>admin</strong> / <strong>admin123</strong>
+                            </small>
+                        </div> -->
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 text-muted">
+                    <small>&copy; 2025 Ministry of Health and Child Care, Zimbabwe</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

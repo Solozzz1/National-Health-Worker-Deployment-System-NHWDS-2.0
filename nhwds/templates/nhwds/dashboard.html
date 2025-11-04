@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-speedometer2"></i> Dashboard
+</h1>
+
+<div class="row">
+    <!-- Key Metrics Cards -->
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <h3>{{ total_workers }}</h3>
+                <p class="mb-0">Total Health Workers</p>
+                <small class="text-muted"><i class="bi bi-people"></i> Registered</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h3>{{ total_facilities }}</h3>
+                <p class="mb-0">Health Facilities</p>
+                <small class="text-muted"><i class="bi bi-hospital"></i> Active</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <h3>{{ total_vacancies }}</h3>
+                <p class="mb-0">Open Vacancies</p>
+                <small class="text-muted"><i class="bi bi-clipboard-check"></i> Pending Fill</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h3>{{ pending_postings }}</h3>
+                <p class="mb-0">Pending Postings</p>
+                <small class="text-muted"><i class="bi bi-hourglass-split"></i> Awaiting Review</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Healthcare Visual Section -->
+{% load static %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="healthcare-visual-section">
+                    <div class="row g-0">
+                        <div class="col-md-8">
+                            <div class="visual-content p-4">
+                                <h4 class="mb-3">
+                                    <i class="bi bi-heart-pulse-fill text-danger"></i>
+                                    Healthcare Workforce Impact
+                                </h4>
+                                <p class="lead mb-3">Connecting skilled healthcare professionals with communities across
+                                    Zimbabwe</p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="impact-stat">
+                                            <h5 class="text-primary">{{ total_workers }}</h5>
+                                            <small class="text-muted">Healthcare Professionals</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="impact-stat">
+                                            <h5 class="text-success">{{ total_facilities }}</h5>
+                                            <small class="text-muted">Healthcare Facilities</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="visual-image">
+                                <img src="{% static 'images/image04.jpg' %}" alt="Healthcare Excellence"
+                                    class="img-fluid h-100" style="object-fit: cover; border-radius: 0 8px 8px 0;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Additional Metrics -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-bar-chart"></i> Fill Rate</h5>
+                <h2 class="text-primary">{{ avg_fill_rate }}%</h2>
+                <p class="text-muted mb-0">Average facility staffing level</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-geo-alt"></i> Hard-to-Reach</h5>
+                <h2 class="text-warning">{{ hard_to_reach }}</h2>
+                <p class="text-muted mb-0">High hardship facilities</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-graph-up"></i> Recent Activity</h5>
+                <h2 class="text-success">{{ recent_postings|length }}</h2>
+                <p class="text-muted mb-0">Postings this week</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Workers by Status -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Workers by Status</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="workerStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vacancies by Province -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Vacancies by Province</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="vacancyProvinceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Recent Postings -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Postings</h5>
+                <a href="{% url 'posting_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_postings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Posting ID</th>
+                                <th>Worker</th>
+                                <th>Facility</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for posting in recent_postings %}
+                            <tr>
+                                <td><a href="{% url 'posting_detail' posting.posting_id %}">{{ posting.posting_id }}</a>
+                                </td>
+                                <td>{{ posting.worker.name }}</td>
+                                <td>{{ posting.facility.name }}</td>
+                                <td>
+                                    {% if posting.status == 'APPROVED' %}
+                                    <span class="badge bg-success">{{ posting.get_status_display }}</span>
+                                    {% elif posting.status == 'REJECTED' %}
+                                    <span class="badge bg-danger">{{ posting.get_status_display }}</span>
+                                    {% elif posting.status == 'REQUESTED' %}
+                                    <span class="badge bg-warning">{{ posting.get_status_display }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ posting.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ posting.date_posted|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No recent postings.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Workers by Status Chart
+    const workerStatusCtx = document.getElementById('workerStatusChart').getContext('2d');
+    new Chart(workerStatusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for item in workers_by_status %}'{{ item.status }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for item in workers_by_status %}{{ item.count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d']
+            }]
+        },
+    options: {
+        responsive: true,
+            plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+    });
+
+    // Vacancies by Province Chart
+    const vacancyProvinceCtx = document.getElementById('vacancyProvinceChart').getContext('2d');
+    new Chart(vacancyProvinceCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in vacancies_by_province %}'{{ item.facility__province }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Open Vacancies',
+            data: [{% for item in vacancies_by_province %}{{ item.count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: '#ffc107'
+            }]
+        },
+    options: {
+        responsive: true,
+            scales: {
+            y: {
+                beginAtZero: true,
+                    ticks: {
+                    stepSize: 1
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+    });
+</script>
+{% endblock %}

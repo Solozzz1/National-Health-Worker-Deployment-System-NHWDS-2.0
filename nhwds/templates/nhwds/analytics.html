@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-graph-up"></i> Analytics Dashboard
+</h1>
+
+<div class="row">
+    <!-- Province Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Province-wise Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="provinceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Qualification Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Worker Qualifications</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="qualificationChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Facility Types -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-hospital"></i> Facility Types</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="facilityTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hardship Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Hardship Analysis</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="hardshipChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Province Data Table -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-table"></i> Detailed Province Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Province</th>
+                                <th>Facilities</th>
+                                <th>Workers</th>
+                                <th>Open Vacancies</th>
+                                <th>Fill Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in province_data %}
+                            <tr>
+                                <td><strong>{{ data.province }}</strong></td>
+                                <td>{{ data.facilities }}</td>
+                                <td>{{ data.workers }}</td>
+                                <td>{{ data.vacancies }}</td>
+                                <td>
+                                    {% widthratio data.workers data.facilities 100 as fill_rate %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if fill_rate >= 80 %}bg-success{% elif fill_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                            style="width: {{ fill_rate }}%">
+                                            {{ fill_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Province Distribution Chart
+    const provinceCtx = document.getElementById('provinceChart').getContext('2d');
+    new Chart(provinceCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for data in province_data %}'{{ data.province }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [
+            {
+                label: 'Facilities',
+                data: [{% for data in province_data %}{{ data.facilities }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: '#0d6efd'
+            },
+            {
+                label: 'Workers',
+                data: [{% for data in province_data %}{{ data.workers }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: '#198754'
+            },
+            {
+                label: 'Vacancies',
+                data: [{% for data in province_data %}{{ data.vacancies }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: '#ffc107'
+            }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Qualification Distribution
+    const qualificationCtx = document.getElementById('qualificationChart').getContext('2d');
+    new Chart(qualificationCtx, {
+        type: 'pie',
+        data: {
+            labels: [{% for item in qualifications %}'{{ item.qualification }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for item in qualifications %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d', '#17a2b8', '#e83e8c', '#20c997']
+        }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+
+    // Facility Types
+    const facilityTypeCtx = document.getElementById('facilityTypeChart').getContext('2d');
+    new Chart(facilityTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for item in facility_types %}'{{ item.facility_type }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for item in facility_types %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d', '#17a2b8']
+        }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Hardship Distribution
+    const hardshipCtx = document.getElementById('hardshipChart').getContext('2d');
+    new Chart(hardshipCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in hardship_data %}'{{ item.label }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Number of Facilities',
+            data: [{% for item in hardship_data %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: ['#198754', '#ffc107', '#dc3545']
+        }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

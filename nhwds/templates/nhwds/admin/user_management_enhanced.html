@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management - NHWDS{% endblock %}
+
+{% block content %}
+<!-- User Management Header Banner -->
+<div class="page-header-banner mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title mb-2">
+                <i class="bi bi-people-fill"></i> User Management
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle"></i> Manage system users, roles, and permissions
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus-fill"></i> Create New User
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Dashboard -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ total_users }}</h4>
+                <p>Total Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ active_users }}</h4>
+                <p>Active Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-danger">
+                <i class="bi bi-shield-fill-exclamation"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ admin_count }}</h4>
+                <p>Administrators</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card-mini">
+            <div class="stat-icon bg-info">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-content">
+                <h4>{{ recent_logins }}</h4>
+                <p>Recent Logins (24h)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control"
+                       placeholder="Username, name, email..."
+                       value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    {% for role_value, role_label in role_choices %}
+                    <option value="{{ role_value }}" {% if request.GET.role == role_value %}selected{% endif %}>
+                        {{ role_label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Province</label>
+                <select name="province" class="form-select">
+                    <option value="">All</option>
+                    {% for province in provinces %}
+                    <option value="{{ province }}" {% if request.GET.province == province %}selected{% endif %}>
+                        {{ province }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 align-items-end">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+                <a href="{% url 'user_management' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">
+            <i class="bi bi-list-ul"></i> System Users
+            <span class="badge bg-primary">{{ page_obj.paginator.count }} total</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Province/District</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user_obj in page_obj %}
+                    <tr>
+                        <td>
+                            <strong>{{ user_obj.username }}</strong>
+                            {% if user_obj.is_superuser %}
+                            <span class="badge bg-danger ms-1">Super</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user_obj.first_name }} {{ user_obj.last_name }}</td>
+                        <td>
+                            <small>{{ user_obj.email|default:"-" }}</small>
+                        </td>
+                        <td>
+                            {% if user_obj.profile.role == 'ADMIN' %}
+                            <span class="badge bg-danger">{{ user_obj.profile.get_role_display }}</span>
+                            {% elif user_obj.profile.role == 'HR_OFFICER' %}
+                            <span class="badge bg-primary">{{ user_obj.profile.get_role_display }}</span>
+                            {% elif user_obj.profile.role == 'FACILITY_MANAGER' %}
+                            <span class="badge bg-info">{{ user_obj.profile.get_role_display }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ user_obj.profile.get_role_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>
+                                {% if user_obj.profile.province %}
+                                {{ user_obj.profile.province }}
+                                {% if user_obj.profile.district %}/ {{ user_obj.profile.district }}{% endif %}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            {% if user_obj.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ user_obj.last_login|date:"M d, Y H:i"|default:"Never" }}
+                            </small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'user_edit' user_obj.id %}"
+                                   class="btn btn-outline-warning"
+                                   title="Edit User">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <a href="{% url 'user_reset_password' user_obj.id %}"
+                                   class="btn btn-outline-info"
+                                   title="Reset Password">
+                                    <i class="bi bi-key-fill"></i>
+                                </a>
+                                {% if user_obj != user and not user_obj.is_superuser %}
+                                <a href="{% url 'user_delete' user_obj.id %}"
+                                   class="btn btn-outline-danger"
+                                   title="Delete User"
+                                   onclick="return confirm('Are you sure you want to delete this user?');">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-people display-1 d-block mb-3 text-muted"></i>
+                            <p class="mb-0">No users found matching your criteria.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.province %}&province={{ request.GET.province }}{% endif %}">
+                            First
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.province %}&province={{ request.GET.province }}{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.province %}&province={{ request.GET.province }}{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.province %}&province={{ request.GET.province }}{% endif %}">
+                            Last
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-people display-1 d-block mb-3"></i>
+            <p class="mb-0">No users found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions Help -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-question-circle"></i> Quick Actions Guide</h6>
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Role Management:</strong>
+                <ul class="small">
+                    <li><span class="badge bg-danger">ADMIN</span> - Full system access</li>
+                    <li><span class="badge bg-primary">HR OFFICER</span> - Province/district management</li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <strong>&nbsp;</strong>
+                <ul class="small">
+                    <li><span class="badge bg-info">FACILITY MANAGER</span> - Facility operations</li>
+                    <li><span class="badge bg-secondary">VIEWER</span> - Read-only access</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <strong>Actions:</strong>
+                <ul class="small">
+                    <li><i class="bi bi-pencil-fill text-warning"></i> Edit - Modify user details and permissions</li>
+                    <li><i class="bi bi-key-fill text-info"></i> Reset Password - Generate new password for user</li>
+                    <li><i class="bi bi-trash-fill text-danger"></i> Delete - Permanently remove user (cannot delete self or superusers)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

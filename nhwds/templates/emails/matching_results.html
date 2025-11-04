@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matching Algorithm Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #6f42c1;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+        }
+        .stats-box {
+            background-color: white;
+            border-left: 4px solid #6f42c1;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Matching Algorithm Results</h1>
+    </div>
+    <div class="content">
+        <p>Dear {{ user.first_name|default:user.username }},</p>
+
+        <p>The automated matching algorithm has completed. Here are the results:</p>
+
+        <div class="stats-box">
+            <h3>Summary</h3>
+            <div class="stat-item">
+                <span><strong>Open Vacancies Processed:</strong></span>
+                <span>{{ results.vacancies_processed }}</span>
+            </div>
+            <div class="stat-item">
+                <span><strong>Available Workers:</strong></span>
+                <span>{{ results.workers_available }}</span>
+            </div>
+            <div class="stat-item">
+                <span><strong>Successful Matches Found:</strong></span>
+                <span><strong>{{ results.matches_found }}</strong></span>
+            </div>
+            <div class="stat-item">
+                <span><strong>Postings Created:</strong></span>
+                <span>{{ results.postings_created }}</span>
+            </div>
+        </div>
+
+        {% if results.matches_found > 0 %}
+        <p>The matching algorithm has successfully identified {{ results.matches_found }} worker-vacancy pair(s) based on qualifications, location preferences, and hardship tolerance.</p>
+
+        <p>Please review the created postings in the system and approve them as needed.</p>
+        {% else %}
+        <p>No suitable matches were found in this run. This could be due to:</p>
+        <ul>
+            <li>No available workers matching the required qualifications</li>
+            <li>Geographic or preference mismatches</li>
+            <li>All eligible workers already assigned</li>
+        </ul>
+        {% endif %}
+
+        <div class="footer">
+            <p>This is an automated message from the National Health Worker Deployment System (NHWDS).</p>
+            <p>Ministry of Health and Child Care, Zimbabwe</p>
+        </div>
+    </div>
+</body>
+</html>

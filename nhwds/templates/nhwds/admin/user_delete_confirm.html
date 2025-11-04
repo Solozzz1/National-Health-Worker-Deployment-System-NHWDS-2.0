@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'user_management' %}">User Management</a></li>
+        <li class="breadcrumb-item active">Delete User</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Confirm User Deletion
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <strong>Warning:</strong> This action cannot be undone!
+                </div>
+
+                <p class="mb-3">Are you sure you want to delete the following user account?</p>
+
+                <div class="card bg-light mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Username:</strong><br>{{ delete_user.username }}</p>
+                                <p class="mb-2"><strong>Full Name:</strong><br>{{ delete_user.first_name }} {{ delete_user.last_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Email:</strong><br>{{ delete_user.email|default:"Not set" }}</p>
+                                <p class="mb-2"><strong>Role:</strong><br>
+                                    {% if delete_user.profile.role == 'ADMIN' %}
+                                    <span class="badge bg-danger">{{ delete_user.profile.get_role_display }}</span>
+                                    {% elif delete_user.profile.role == 'HR_OFFICER' %}
+                                    <span class="badge bg-primary">{{ delete_user.profile.get_role_display }}</span>
+                                    {% elif delete_user.profile.role == 'FACILITY_MANAGER' %}
+                                    <span class="badge bg-info">{{ delete_user.profile.get_role_display }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ delete_user.profile.get_role_display }}</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        {% if delete_user.profile.province %}
+                        <p class="mb-0 mt-2 pt-2 border-top">
+                            <strong>Province/District:</strong> {{ delete_user.profile.province }}
+                            {% if delete_user.profile.district %}/ {{ delete_user.profile.district }}{% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="alert alert-danger">
+                    <i class="bi bi-shield-exclamation"></i>
+                    <strong>Impact:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>User will no longer be able to log in</li>
+                        <li>Audit logs will remain for compliance</li>
+                        <li>Created records will remain (workers, facilities, postings)</li>
+                    </ul>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash-fill"></i> Yes, Delete User
+                        </button>
+                        <a href="{% url 'user_management' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> No, Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

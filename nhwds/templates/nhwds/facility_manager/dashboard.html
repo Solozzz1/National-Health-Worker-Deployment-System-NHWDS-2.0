@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Facility Manager Dashboard - NHWDS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    <i class="bi bi-building"></i> Facility Manager Dashboard
+    {% if profile.province %}
+    <span class="badge bg-primary ms-2">{{ profile.province }}</span>
+    {% endif %}
+</h1>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    <strong>Welcome, {{ user.get_full_name|default:user.username }}!</strong>
+    This dashboard shows facilities in your assigned area.
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body text-center">
+                <h2>{{ total_facilities }}</h2>
+                <p class="mb-0">Managed Facilities</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <h2>{{ total_staff }}</h2>
+                <p class="mb-0">Total Staff</p>
+                <small class="text-muted">{{ total_capacity }} capacity</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body text-center">
+                <h2>{{ open_vacancies }}</h2>
+                <p class="mb-0">Open Vacancies</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body text-center">
+                <h2>{{ avg_fill_rate }}%</h2>
+                <p class="mb-0">Average Fill Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Facilities Needing Attention</h5>
+                <small class="text-muted">Sorted by fill rate (lowest first)</small>
+            </div>
+            <div class="card-body">
+                {% if facility_performance %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Facility</th>
+                                <th>Staff</th>
+                                <th>Capacity</th>
+                                <th>Vacancies</th>
+                                <th>Fill Rate</th>
+                                <th>Hardship</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for perf in facility_performance %}
+                            <tr>
+                                <td>
+                                    <strong><a href="{% url 'facility_detail' perf.facility.facility_id %}">{{
+                                            perf.facility.name }}</a></strong>
+                                    <br><small class="text-muted">{{ perf.facility.get_facility_type_display }}</small>
+                                </td>
+                                <td>{{ perf.staff_count }}</td>
+                                <td>{{ perf.capacity }}</td>
+                                <td>
+                                    {% if perf.vacancy_count > 0 %}
+                                    <span class="badge bg-warning">{{ perf.vacancy_count }}</span>
+                                    {% else %}
+                                    <span class="text-muted">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if perf.fill_rate >= 80 %}bg-success{% elif perf.fill_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                            style="width: {{ perf.fill_rate }}%">
+                                            {{ perf.fill_rate|floatformat:0 }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if perf.facility.hardship_index >= 7 %}
+                                    <span class="badge bg-danger">{{ perf.facility.hardship_index }}</span>
+                                    {% elif perf.facility.hardship_index >= 4 %}
+                                    <span class="badge bg-warning">{{ perf.facility.hardship_index }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">{{ perf.facility.hardship_index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'facility_detail' perf.facility.facility_id %}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted">No facilities found in your area.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'facility_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-hospital"></i> View All Facilities
+                    </a>
+                    <a href="{% url 'vacancy_list' %}" class="btn btn-outline-warning">
+                        <i class="bi bi-clipboard-check"></i> View Vacancies
+                    </a>
+                    <a href="{% url 'posting_list' %}" class="btn btn-outline-success">
+                        <i class="bi bi-arrow-left-right"></i> View Postings
+                    </a>
+                    <a href="{% url 'worker_list' %}" class="btn btn-outline-info">
+                        <i class="bi bi-people"></i> View Staff
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Alerts -->
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-bell"></i> Priority Alerts</h5>
+            </div>
+            <div class="card-body">
+                {% if open_vacancies > 0 %}
+                <div class="alert alert-warning mb-3">
+                    <strong>{{ open_vacancies }}</strong> open vacancies need filling
+                </div>
+                {% endif %}
+
+                {% for perf in facility_performance|slice:":3" %}
+                {% if perf.fill_rate < 50 %} <div class="alert alert-danger mb-2 small">
+                    <strong>{{ perf.facility.name }}</strong>: Fill rate {{ perf.fill_rate|floatformat:0 }}%
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {% if not open_vacancies %}
+            <p class="text-success text-center mb-0">
+                <i class="bi bi-check-circle"></i> All facilities adequately staffed!
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Postings</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_postings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Worker</th>
+                                <th>Qualification</th>
+                                <th>Facility</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for posting in recent_postings %}
+                            <tr>
+                                <td>{{ posting.date_posted|date:"M d, Y" }}</td>
+                                <td><a href="{% url 'worker_detail' posting.worker.worker_id %}">{{ posting.worker.name
+                                        }}</a></td>
+                                <td>{{ posting.worker.get_qualification_display }}</td>
+                                <td><a href="{% url 'facility_detail' posting.facility.facility_id %}">{{
+                                        posting.facility.name }}</a></td>
+                                <td>
+                                    {% if posting.status == 'APPROVED' %}
+                                    <span class="badge bg-success">{{ posting.get_status_display }}</span>
+                                    {% elif posting.status == 'REJECTED' %}
+                                    <span class="badge bg-danger">{{ posting.get_status_display }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ posting.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No recent postings.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

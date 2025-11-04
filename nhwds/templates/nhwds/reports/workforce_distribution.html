@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Workforce Distribution - NHWDS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+        <li class="breadcrumb-item active">Workforce Distribution</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    <i class="bi bi-people"></i> Workforce Distribution Report
+</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card primary">
+            <div class="card-body text-center">
+                <h2>{{ report.total_workers }}</h2>
+                <p class="mb-0">Total Workers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <h2>{{ report.assigned_workers }}</h2>
+                <p class="mb-0">Assigned</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body text-center">
+                <h2>{{ report.available_workers }}</h2>
+                <p class="mb-0">Available</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body text-center">
+                <h2>{{ report.average_experience }}</h2>
+                <p class="mb-0">Avg Experience (years)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Workers by Province</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="provinceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Workers by Qualification</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="qualificationChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-hospital"></i> Facility Fill Rates</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>Facility</th>
+                        <th>Province</th>
+                        <th>Capacity</th>
+                        <th>Current Staff</th>
+                        <th>Fill Rate</th>
+                        <th>Hardship Index</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for facility in report.facility_fill_rates %}
+                    <tr>
+                        <td>{{ facility.facility_name }}</td>
+                        <td>{{ facility.province }}</td>
+                        <td>{{ facility.capacity }}</td>
+                        <td>{{ facility.current_staff }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if facility.fill_rate >= 80 %}bg-success{% elif facility.fill_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                    style="width: {{ facility.fill_rate }}%">
+                                    {{ facility.fill_rate }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if facility.hardship_index >= 7 %}
+                            <span class="badge bg-danger">{{ facility.hardship_index }}</span>
+                            {% elif facility.hardship_index >= 4 %}
+                            <span class="badge bg-warning">{{ facility.hardship_index }}</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ facility.hardship_index }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Summary</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>Total Workforce:</strong> {{ report.total_workers }} health workers</p>
+        <p><strong>Assignment Rate:</strong> {% widthratio report.assigned_workers report.total_workers 100 %}% of
+            workers are currently assigned to facilities</p>
+        <p><strong>High Hardship Assignments:</strong> {{ report.high_hardship_assignments }} workers assigned to
+            high-hardship facilities (hardship index ≥ 7.0)</p>
+        <p class="mb-0"><strong>Average Experience:</strong> {{ report.average_experience }} years across all workers
+        </p>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'reports_dashboard' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Reports
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Province distribution chart
+    const provinceCtx = document.getElementById('provinceChart').getContext('2d');
+    new Chart(provinceCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for province, count in report.workers_by_province.items %}'{{ province }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Workers',
+            data: [{% for province, count in report.workers_by_province.items %}{{ count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: '#0d6efd'
+            }]
+        },
+    options: {
+        responsive: true,
+            scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+    });
+
+    // Qualification distribution chart
+    const qualCtx = document.getElementById('qualificationChart').getContext('2d');
+    new Chart(qualCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for qual, count in report.workers_by_qualification.items %}'{{ qual }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for qual, count in report.workers_by_qualification.items %}{{ count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d', '#17a2b8']
+            }]
+        },
+    options: {
+        responsive: true,
+            plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+    });
+</script>
+{% endblock %}
