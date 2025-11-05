@@ -150,3 +150,4 @@ python manage.py load_sample_data
 ---
 For detailed system behavior and workflows, see `SYSTEM_FUNCTIONALITY_GUIDE.md`.
 
+

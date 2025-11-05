@@ -358,10 +358,15 @@ def create_user_profile(sender, instance, created, **kwargs):
     Ensures every user has a profile with a default VIEWER role.
     """
     if created:
-        UserProfile.objects.get_or_create(
+        default_role = 'ADMIN' if instance.is_superuser else 'VIEWER'
+        profile, _ = UserProfile.objects.get_or_create(
             user=instance,
-            defaults={'role': 'VIEWER'}
+            defaults={'role': default_role}
         )
+        # If the user is a superuser, ensure role is ADMIN
+        if instance.is_superuser and profile.role != 'ADMIN':
+            profile.role = 'ADMIN'
+            profile.save()
 
 
 @receiver(post_save, sender=User)
@@ -370,11 +375,16 @@ def save_user_profile(sender, instance, **kwargs):
     Save the user profile whenever the user is saved.
     Creates profile if it doesn't exist.
     """
-    if hasattr(instance, 'profile'):
-        instance.profile.save()
-    else:
-        UserProfile.objects.get_or_create(
+    profile = getattr(instance, 'profile', None)
+    if profile is None:
+        # Create profile with appropriate default role
+        default_role = 'ADMIN' if instance.is_superuser else 'VIEWER'
+        profile, _ = UserProfile.objects.get_or_create(
             user=instance,
-            defaults={'role': 'VIEWER'}
+            defaults={'role': default_role}
         )
+    # Ensure superusers always have ADMIN role
+    if instance.is_superuser and profile.role != 'ADMIN':
+        profile.role = 'ADMIN'
+    profile.save()
 
