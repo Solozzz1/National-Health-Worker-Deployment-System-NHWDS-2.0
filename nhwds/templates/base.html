@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -5,6 +6,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}NHWDS - National Health Worker Deployment System{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -79,6 +84,23 @@
         .card:hover {
             transform: translateY(-5px);
             box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Disable card hover when modal is active - prevents flickering */
+        body.modal-active .card:hover,
+        body.modal-open .card:hover,
+        .modal-active .card:hover,
+        html.modal-active .card:hover {
+            transform: none !important;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Disable transitions on cards when modal is active */
+        body.modal-active .card,
+        body.modal-open .card,
+        .modal-active .card,
+        html.modal-active .card {
+            transition: none !important;
         }
 
         .stat-card {
