@@ -50,19 +50,34 @@ class RoleBasedPermissionMiddleware:
             'facility_list': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
             'facility_detail': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
             'vacancy_list': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
-            'posting_list': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
-            'posting_detail': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
-            'dashboard': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
+            'posting_list': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER', 'WORKER'],
+            'posting_detail': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER', 'WORKER'],
+            'dashboard': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER', 'WORKER'],
             'analytics': ['ADMIN', 'HR_OFFICER', 'FACILITY_MANAGER', 'VIEWER'],
-            
+
             # Audit and reports
             'audit_trail': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'audit_trail_export_csv': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'report_dashboard': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'report_quarterly': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'report_vacancy_analysis': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'report_workforce_distribution': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'report_nhwa_indicators': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            
+
+            # PDF & Excel Exports (Version 2.0)
+            'quarterly_report_pdf': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'quarterly_report_excel': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'vacancy_analysis_pdf': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'vacancy_analysis_excel': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'workforce_distribution_pdf': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'workforce_distribution_excel': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'nhwa_indicators_pdf': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'nhwa_indicators_excel': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+
+            # Worker Portal (Version 2.0)
+            'worker_portal': ['WORKER'],
+            'worker_preferences': ['WORKER'],
+
             # Facility Manager specific
             'facility_manager_dashboard': ['FACILITY_MANAGER', 'ADMIN'],
         }

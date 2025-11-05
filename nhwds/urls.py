@@ -82,6 +82,25 @@ urlpatterns = [
     path('reports/vacancy-analysis/', views.vacancy_analysis, name='vacancy_analysis'),
     path('reports/workforce-distribution/', views.workforce_distribution, name='workforce_distribution'),
     path('reports/nhwa-indicators/', views.nhwa_indicators, name='nhwa_indicators'),
+
+    # PDF Export URLs (Version 2.0)
+    path('reports/quarterly/pdf/', views.quarterly_report_pdf, name='quarterly_report_pdf'),
+    path('reports/vacancy-analysis/pdf/', views.vacancy_analysis_pdf, name='vacancy_analysis_pdf'),
+    path('reports/workforce-distribution/pdf/', views.workforce_distribution_pdf, name='workforce_distribution_pdf'),
+    path('reports/nhwa-indicators/pdf/', views.nhwa_indicators_pdf, name='nhwa_indicators_pdf'),
+
+    # Excel Export URLs (Version 2.0)
+    path('reports/quarterly/excel/', views.quarterly_report_excel, name='quarterly_report_excel'),
+    path('reports/vacancy-analysis/excel/', views.vacancy_analysis_excel, name='vacancy_analysis_excel'),
+    path('reports/workforce-distribution/excel/', views.workforce_distribution_excel, name='workforce_distribution_excel'),
+    path('reports/nhwa-indicators/excel/', views.nhwa_indicators_excel, name='nhwa_indicators_excel'),
+
+    # Worker Portal URLs (Version 2.0)
+    path('worker/portal/', views.worker_portal, name='worker_portal'),
+    path('worker/preferences/', views.worker_preferences_update, name='worker_preferences'),
+
+    # Enhanced Audit Trail (Version 2.0)
+    path('audit/export/csv/', views.audit_trail_export_csv, name='audit_trail_export_csv'),
 ]
 
 logger.info(f"NHWDS App URLs loaded: {len(urlpatterns)} URL patterns")

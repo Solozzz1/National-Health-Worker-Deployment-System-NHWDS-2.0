@@ -1,0 +1,336 @@
+{% extends 'nhwds/base.html' %}
+{% load static %}
+
+{% block title %}Worker Portal - NHWDS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .portal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .posting-card {
+        background: white;
+        border-left: 4px solid #3498db;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .posting-card:hover {
+        border-left-color: #2980b9;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .badge-approved {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .badge-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-rejected {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .btn-preferences {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-preferences:hover {
+        transform: scale(1.05);
+        color: white;
+    }
+
+    .incentive-card {
+        background: #f8f9fa;
+        border-left: 4px solid #27ae60;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 5px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 2rem;
+        color: #95a5a6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Portal Header -->
+    <div class="portal-header">
+        <h1 class="mb-3">Welcome, {{ worker.full_name }}!</h1>
+        <p class="mb-0">Health Worker ID: <strong>{{ worker.worker_id }}</strong></p>
+        <p class="mb-0">Cadre: <strong>{{ worker.get_cadre_display }}</strong></p>
+        <p class="mb-0">Current Province: <strong>{{ worker.province }}</strong></p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <span class="stat-icon">📋</span>
+                <div class="stat-value">{{ posting_count }}</div>
+                <div class="stat-label">Total Postings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <span class="stat-icon">⏳</span>
+                <div class="stat-value">{{ pending_postings }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <span class="stat-icon">✓</span>
+                <div class="stat-value">{{ approved_postings }}</div>
+                <div class="stat-label">Approved</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <span class="stat-icon">💰</span>
+                <div class="stat-value">{{ active_incentives }}</div>
+                <div class="stat-label">Active Incentives</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Left Column: Profile & Preferences -->
+        <div class="col-md-4">
+            <!-- Profile Summary -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Profile Summary</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td><strong>Full Name:</strong></td>
+                            <td>{{ worker.full_name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cadre:</strong></td>
+                            <td>{{ worker.get_cadre_display }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Qualification:</strong></td>
+                            <td>{{ worker.get_qualification_level_display }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Experience:</strong></td>
+                            <td>{{ worker.years_experience }} years</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Province:</strong></td>
+                            <td>{{ worker.province }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>District:</strong></td>
+                            <td>{{ worker.district }}</td>
+                        </tr>
+                        {% if worker.specialization %}
+                        <tr>
+                            <td><strong>Specialization:</strong></td>
+                            <td>{{ worker.specialization }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td><strong>Hardship Score:</strong></td>
+                            <td>{{ worker.hardship_score }}/10</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Preferences Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Your Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td><strong>Preferred Province:</strong></td>
+                            <td>{{ worker.preferred_province|default:"Not set" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Preferred District:</strong></td>
+                            <td>{{ worker.preferred_district|default:"Not set" }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Willing to Relocate:</strong></td>
+                            <td>{% if worker.willing_to_relocate %}Yes{% else %}No{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Preferred Facility:</strong></td>
+                            <td>{{ worker.preferred_facility_type|default:"Not set" }}</td>
+                        </tr>
+                    </table>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'worker_preferences' %}" class="btn btn-preferences">
+                            Update Preferences
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Incentives -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Active Incentives</h5>
+                </div>
+                <div class="card-body">
+                    {% if incentives %}
+                        {% for incentive in incentives %}
+                        <div class="incentive-card">
+                            <strong>{{ incentive.incentive_type }}</strong>
+                            <p class="mb-1 small">{{ incentive.description }}</p>
+                            {% if incentive.amount %}
+                            <p class="mb-0 small text-success">
+                                <strong>Amount: ${{ incentive.amount }}</strong>
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">
+                            <p>No active incentives at this time.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Recent Postings -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Recent Postings</h5>
+                </div>
+                <div class="card-body">
+                    {% if postings %}
+                        {% for posting in postings %}
+                        <div class="posting-card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-0">
+                                    <a href="{% url 'posting_detail' posting.posting_id %}">
+                                        {{ posting.facility.name }}
+                                    </a>
+                                </h6>
+                                <span class="badge-status badge-{{ posting.status|lower }}">
+                                    {{ posting.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="row small text-muted mb-2">
+                                <div class="col-md-6">
+                                    <strong>Province:</strong> {{ posting.facility.province }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>District:</strong> {{ posting.facility.district }}
+                                </div>
+                            </div>
+                            <div class="row small text-muted mb-2">
+                                <div class="col-md-6">
+                                    <strong>Posted:</strong> {{ posting.date_posted|date:"d M Y" }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Score:</strong>
+                                    <span class="badge bg-primary">{{ posting.matching_score|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                            {% if posting.matching_rationale %}
+                            <div class="small">
+                                <strong>Matching Reason:</strong> {{ posting.matching_rationale }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="text-center mt-3">
+                            <a href="{% url 'posting_list' %}" class="btn btn-outline-primary">
+                                View All Postings
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="no-data">
+                            <p>No postings found. You will be notified when you are matched to a vacancy.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

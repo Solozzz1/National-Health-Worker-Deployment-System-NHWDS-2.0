@@ -1,0 +1,313 @@
+{% extends 'nhwds/base.html' %}
+{% load static %}
+
+{% block title %}Update Preferences - NHWDS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preferences-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section {
+        background: white;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #34495e;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dce1e6;
+        padding: 0.75rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+    .info-box {
+        background-color: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-box-icon {
+        color: #2196f3;
+        margin-right: 0.5rem;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 2.5rem;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-save:hover {
+        transform: scale(1.05);
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #95a5a6;
+        color: white;
+        border: none;
+        padding: 0.75rem 2.5rem;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+        background: #7f8c8d;
+        color: white;
+    }
+
+    .current-info {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .current-info-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .preference-impact {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-top: 1.5rem;
+    }
+
+    .preference-impact h6 {
+        color: #856404;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .preference-impact ul {
+        margin-bottom: 0;
+        padding-left: 1.5rem;
+    }
+
+    .preference-impact li {
+        color: #856404;
+        margin-bottom: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="preferences-header">
+        <h1 class="mb-2">Update Your Preferences</h1>
+        <p class="mb-0">Your preferences help us match you with suitable deployment opportunities</p>
+    </div>
+
+    <!-- Info Box -->
+    <div class="info-box">
+        <span class="info-box-icon"><i class="fas fa-info-circle"></i></span>
+        <strong>Important:</strong> Updating your preferences will affect future matching scores and deployment recommendations. Your preferences are used to find positions that best align with your career goals and personal situation.
+    </div>
+
+    <!-- Current Profile Summary -->
+    <div class="current-info">
+        <h6 class="current-info-label mb-3">Your Current Profile</h6>
+        <div class="row">
+            <div class="col-md-4">
+                <strong>Name:</strong> {{ worker.full_name }}
+            </div>
+            <div class="col-md-4">
+                <strong>Cadre:</strong> {{ worker.get_cadre_display }}
+            </div>
+            <div class="col-md-4">
+                <strong>Experience:</strong> {{ worker.years_experience }} years
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Current Province:</strong> {{ worker.province }}
+            </div>
+            <div class="col-md-4">
+                <strong>Current District:</strong> {{ worker.district }}
+            </div>
+            <div class="col-md-4">
+                <strong>Hardship Score:</strong> {{ worker.hardship_score }}/10
+            </div>
+        </div>
+    </div>
+
+    <!-- Preferences Form -->
+    <form method="post" id="preferencesForm">
+        {% csrf_token %}
+
+        <!-- Location Preferences -->
+        <div class="form-section">
+            <h5 class="section-title">📍 Location Preferences</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="preferred_province" class="form-label">Preferred Province</label>
+                    <select name="preferred_province" id="preferred_province" class="form-select">
+                        <option value="">-- Select Province --</option>
+                        <option value="Bulawayo" {% if worker.preferred_province == "Bulawayo" %}selected{% endif %}>Bulawayo</option>
+                        <option value="Harare" {% if worker.preferred_province == "Harare" %}selected{% endif %}>Harare</option>
+                        <option value="Manicaland" {% if worker.preferred_province == "Manicaland" %}selected{% endif %}>Manicaland</option>
+                        <option value="Mashonaland Central" {% if worker.preferred_province == "Mashonaland Central" %}selected{% endif %}>Mashonaland Central</option>
+                        <option value="Mashonaland East" {% if worker.preferred_province == "Mashonaland East" %}selected{% endif %}>Mashonaland East</option>
+                        <option value="Mashonaland West" {% if worker.preferred_province == "Mashonaland West" %}selected{% endif %}>Mashonaland West</option>
+                        <option value="Masvingo" {% if worker.preferred_province == "Masvingo" %}selected{% endif %}>Masvingo</option>
+                        <option value="Matabeleland North" {% if worker.preferred_province == "Matabeleland North" %}selected{% endif %}>Matabeleland North</option>
+                        <option value="Matabeleland South" {% if worker.preferred_province == "Matabeleland South" %}selected{% endif %}>Matabeleland South</option>
+                        <option value="Midlands" {% if worker.preferred_province == "Midlands" %}selected{% endif %}>Midlands</option>
+                    </select>
+                    <small class="form-text text-muted">Select your most preferred province for deployment</small>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="preferred_district" class="form-label">Preferred District</label>
+                    <input type="text" name="preferred_district" id="preferred_district"
+                           class="form-control"
+                           value="{{ worker.preferred_district|default:'' }}"
+                           placeholder="Enter preferred district">
+                    <small class="form-text text-muted">Optional: Specify a district within your preferred province</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="willing_to_relocate"
+                           id="willing_to_relocate" {% if worker.willing_to_relocate %}checked{% endif %}>
+                    <label class="form-check-label" for="willing_to_relocate">
+                        <strong>I am willing to relocate to any province</strong>
+                    </label>
+                    <div>
+                        <small class="form-text text-muted">
+                            Checking this increases your deployment opportunities and may provide bonus points in matching
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Facility Preferences -->
+        <div class="form-section">
+            <h5 class="section-title">🏥 Facility Preferences</h5>
+
+            <div class="mb-3">
+                <label for="preferred_facility_type" class="form-label">Preferred Facility Type</label>
+                <select name="preferred_facility_type" id="preferred_facility_type" class="form-select">
+                    <option value="">-- No Preference --</option>
+                    <option value="CENTRAL_HOSPITAL" {% if worker.preferred_facility_type == "CENTRAL_HOSPITAL" %}selected{% endif %}>Central Hospital</option>
+                    <option value="PROVINCIAL_HOSPITAL" {% if worker.preferred_facility_type == "PROVINCIAL_HOSPITAL" %}selected{% endif %}>Provincial Hospital</option>
+                    <option value="DISTRICT_HOSPITAL" {% if worker.preferred_facility_type == "DISTRICT_HOSPITAL" %}selected{% endif %}>District Hospital</option>
+                    <option value="RURAL_HOSPITAL" {% if worker.preferred_facility_type == "RURAL_HOSPITAL" %}selected{% endif %}>Rural Hospital</option>
+                    <option value="CLINIC" {% if worker.preferred_facility_type == "CLINIC" %}selected{% endif %}>Clinic</option>
+                    <option value="HEALTH_CENTER" {% if worker.preferred_facility_type == "HEALTH_CENTER" %}selected{% endif %}>Health Center</option>
+                </select>
+                <small class="form-text text-muted">Select the type of facility where you prefer to work</small>
+            </div>
+        </div>
+
+        <!-- How Preferences Affect Matching -->
+        <div class="preference-impact">
+            <h6><i class="fas fa-lightbulb"></i> How Your Preferences Affect Matching</h6>
+            <ul>
+                <li><strong>Preferred Location Match:</strong> +1.0 bonus points if posted to your preferred province/district</li>
+                <li><strong>Facility Type Match:</strong> +0.5 bonus points if facility type matches your preference</li>
+                <li><strong>Relocation Willingness:</strong> +0.2 bonus points if you're willing to relocate</li>
+                <li><strong>Overall Impact:</strong> Your preferences can add up to 1.7 bonus points to your matching score</li>
+            </ul>
+            <p class="mb-0 mt-2">
+                <small><em>Note: Preferences are considered alongside qualifications (40%), experience (25%), hardship tolerance (20%), and equity considerations (15%).</em></small>
+            </p>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="text-center mt-4 mb-4">
+            <button type="submit" class="btn btn-save">
+                <i class="fas fa-save"></i> Save Preferences
+            </button>
+            <a href="{% url 'worker_portal' %}" class="btn btn-cancel ms-3">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+    // Form validation and UX enhancements
+    document.getElementById('preferencesForm').addEventListener('submit', function(e) {
+        const province = document.getElementById('preferred_province').value;
+        const district = document.getElementById('preferred_district').value;
+
+        if (district && !province) {
+            e.preventDefault();
+            alert('Please select a preferred province before specifying a district.');
+            document.getElementById('preferred_province').focus();
+            return false;
+        }
+
+        // Confirm submission
+        if (!confirm('Are you sure you want to update your preferences? These changes will affect future deployment matching.')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    // Dynamic district suggestions based on province (optional enhancement)
+    document.getElementById('preferred_province').addEventListener('change', function() {
+        const province = this.value;
+        const districtInput = document.getElementById('preferred_district');
+
+        if (province) {
+            districtInput.removeAttribute('disabled');
+            districtInput.placeholder = `Enter district in ${province}`;
+        } else {
+            districtInput.value = '';
+            districtInput.placeholder = 'Enter preferred district';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

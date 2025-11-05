@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Vacancy Analysis Report</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #666;
+            }
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 15px;
+        }
+
+        .header h1 {
+            color: #e74c3c;
+            font-size: 20pt;
+            margin: 0 0 10px 0;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 11pt;
+            margin: 5px 0;
+        }
+
+        .report-meta {
+            background-color: #fee;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .report-meta table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-meta td {
+            padding: 4px 8px;
+        }
+
+        .report-meta strong {
+            color: #c0392b;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .section-title {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 15px;
+            font-size: 13pt;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #e74c3c;
+            padding: 12px;
+            border-radius: 3px;
+        }
+
+        .stat-label {
+            font-size: 9pt;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 9pt;
+        }
+
+        th {
+            background-color: #c0392b;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #fee;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 8pt;
+            font-weight: 600;
+        }
+
+        .priority-critical {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .priority-high {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .priority-low {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+            font-size: 8pt;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .alert-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .critical-box {
+            background-color: #f8d7da;
+            border-left: 4px solid #e74c3c;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .vacancy-rate {
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .rate-critical {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .rate-high {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .rate-moderate {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .rate-low {
+            background-color: #27ae60;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Vacancy Analysis Report</h1>
+        <div class="subtitle">Health Workforce Gap Assessment</div>
+        <div class="subtitle">National Health Worker Deployment System</div>
+    </div>
+
+    <!-- Report Metadata -->
+    <div class="report-meta">
+        <table>
+            <tr>
+                <td><strong>Report Date:</strong> {{ current_date|date:"d M Y" }}</td>
+                <td><strong>Generated By:</strong> {{ user.get_full_name }}</td>
+            </tr>
+            <tr>
+                <td><strong>Total Facilities Analyzed:</strong> {{ report.total_facilities }}</td>
+                <td><strong>Total Vacancies Identified:</strong> {{ report.total_vacancies }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="section">
+        <div class="section-title">Executive Summary</div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Total Vacancies</div>
+                <div class="stat-value">{{ report.total_vacancies }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Critical Vacancies</div>
+                <div class="stat-value" style="color: #e74c3c;">{{ report.critical_vacancies }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Avg Vacancy Rate</div>
+                <div class="stat-value">{{ report.avg_vacancy_rate|floatformat:1 }}%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Facilities Affected</div>
+                <div class="stat-value">{{ report.facilities_with_vacancies }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Most Critical Cadre</div>
+                <div class="stat-value" style="font-size: 12pt;">{{ report.most_critical_cadre }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Most Critical Province</div>
+                <div class="stat-value" style="font-size: 12pt;">{{ report.most_critical_province }}</div>
+            </div>
+        </div>
+
+        {% if report.critical_vacancies > 0 %}
+        <div class="critical-box">
+            <strong>⚠️ CRITICAL ALERT:</strong> {{ report.critical_vacancies }} critical vacancies identified across {{ report.critical_facilities }} facilities.
+            Immediate action required to address staffing shortages in high-priority areas.
+        </div>
+        {% else %}
+        <div class="alert-box">
+            <strong>ℹ️ STATUS:</strong> {{ report.total_vacancies }} vacancies identified across the health system.
+            Continue monitoring to maintain optimal staffing levels.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Vacancies by Province -->
+    <div class="section">
+        <div class="section-title">Vacancy Distribution by Province</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Province</th>
+                    <th style="text-align: center;">Total Facilities</th>
+                    <th style="text-align: center;">Facilities with Vacancies</th>
+                    <th style="text-align: center;">Total Vacancies</th>
+                    <th style="text-align: center;">Avg Vacancy Rate</th>
+                    <th style="text-align: center;">Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for province_data in report.by_province %}
+                <tr>
+                    <td><strong>{{ province_data.province }}</strong></td>
+                    <td style="text-align: center;">{{ province_data.total_facilities }}</td>
+                    <td style="text-align: center;">{{ province_data.facilities_with_vacancies }}</td>
+                    <td style="text-align: center;"><strong>{{ province_data.total_vacancies }}</strong></td>
+                    <td style="text-align: center;">
+                        <span class="vacancy-rate rate-{{ province_data.priority_class }}">
+                            {{ province_data.vacancy_rate|floatformat:1 }}%
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="priority-badge priority-{{ province_data.priority_class }}">
+                            {{ province_data.priority }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Vacancies by Cadre -->
+    <div class="section">
+        <div class="section-title">Vacancy Distribution by Health Worker Cadre</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Cadre</th>
+                    <th style="text-align: center;">Required Posts</th>
+                    <th style="text-align: center;">Filled Posts</th>
+                    <th style="text-align: center;">Vacancies</th>
+                    <th style="text-align: center;">Fill Rate</th>
+                    <th style="text-align: center;">Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cadre_data in report.by_cadre %}
+                <tr>
+                    <td><strong>{{ cadre_data.cadre }}</strong></td>
+                    <td style="text-align: center;">{{ cadre_data.required }}</td>
+                    <td style="text-align: center;">{{ cadre_data.filled }}</td>
+                    <td style="text-align: center;"><strong>{{ cadre_data.vacancies }}</strong></td>
+                    <td style="text-align: center;">
+                        <span class="vacancy-rate rate-{{ cadre_data.priority_class }}">
+                            {{ cadre_data.fill_rate|floatformat:1 }}%
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="priority-badge priority-{{ cadre_data.priority_class }}">
+                            {{ cadre_data.priority }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Vacancies by Facility Type -->
+    <div class="section">
+        <div class="section-title">Vacancy Distribution by Facility Type</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Facility Type</th>
+                    <th style="text-align: center;">Number of Facilities</th>
+                    <th style="text-align: center;">Total Vacancies</th>
+                    <th style="text-align: center;">Avg Vacancies per Facility</th>
+                    <th style="text-align: center;">Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for facility_data in report.by_facility_type %}
+                <tr>
+                    <td><strong>{{ facility_data.type }}</strong></td>
+                    <td style="text-align: center;">{{ facility_data.count }}</td>
+                    <td style="text-align: center;"><strong>{{ facility_data.total_vacancies }}</strong></td>
+                    <td style="text-align: center;">{{ facility_data.avg_vacancies|floatformat:1 }}</td>
+                    <td style="text-align: center;">
+                        <span class="priority-badge priority-{{ facility_data.priority_class }}">
+                            {{ facility_data.priority }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Critical Facilities Requiring Immediate Attention -->
+    <div class="section">
+        <div class="section-title">🚨 Critical Facilities Requiring Immediate Attention</div>
+        {% if report.critical_facilities_list %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Facility Name</th>
+                    <th>Province</th>
+                    <th>District</th>
+                    <th style="text-align: center;">Vacancy Count</th>
+                    <th style="text-align: center;">Vacancy Rate</th>
+                    <th style="text-align: center;">Hardship Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for facility in report.critical_facilities_list %}
+                <tr>
+                    <td><strong>{{ facility.name }}</strong></td>
+                    <td>{{ facility.province }}</td>
+                    <td>{{ facility.district }}</td>
+                    <td style="text-align: center;"><strong style="color: #e74c3c;">{{ facility.vacancy_count }}</strong></td>
+                    <td style="text-align: center;">
+                        <span class="vacancy-rate rate-critical">{{ facility.vacancy_rate|floatformat:1 }}%</span>
+                    </td>
+                    <td style="text-align: center;">{{ facility.hardship_score }}/10</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert-box">
+            <strong>Good News:</strong> No facilities currently classified as critical. Continue monitoring staffing levels.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Key Findings & Recommendations -->
+    <div class="section">
+        <div class="section-title">Key Findings & Recommendations</div>
+
+        <div class="alert-box" style="border-left-color: #2196f3; background-color: #e3f2fd;">
+            <strong>Key Findings:</strong>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                <li>Total vacancy gap: <strong>{{ report.total_vacancies }}</strong> positions across {{ report.total_facilities }} facilities</li>
+                <li>{{ report.facilities_with_vacancies }} facilities ({{ report.facility_percentage|floatformat:1 }}%) have at least one vacancy</li>
+                <li>Average vacancy rate: <strong>{{ report.avg_vacancy_rate|floatformat:1 }}%</strong></li>
+                <li>Highest vacancy province: <strong>{{ report.most_critical_province }}</strong></li>
+                <li>Most understaffed cadre: <strong>{{ report.most_critical_cadre }}</strong></li>
+            </ul>
+        </div>
+
+        <div class="critical-box">
+            <strong>Urgent Recommendations:</strong>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                {% if report.recommendations %}
+                    {% for recommendation in report.recommendations %}
+                    <li>{{ recommendation }}</li>
+                    {% endfor %}
+                {% else %}
+                    <li>Prioritize recruitment for {{ report.most_critical_cadre }} positions</li>
+                    <li>Focus deployment efforts on {{ report.most_critical_province }} province</li>
+                    <li>Develop retention strategies for high-hardship facilities</li>
+                    <li>Consider incentive packages for critical vacancy areas</li>
+                    <li>Accelerate matching and approval processes for pending postings</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>This report was automatically generated by the National Health Worker Deployment System (NHWDS)</p>
+        <p>Ministry of Health and Child Care - Zimbabwe | Generated on {{ current_date|date:"d M Y H:i" }}</p>
+        <p><em>Confidential - For Official Use Only</em></p>
+    </div>
+</body>
+</html>

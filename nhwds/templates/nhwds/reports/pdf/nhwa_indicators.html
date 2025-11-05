@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>NHWA Indicators Report</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #666;
+            }
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #8e44ad;
+            padding-bottom: 15px;
+        }
+
+        .header h1 {
+            color: #8e44ad;
+            font-size: 20pt;
+            margin: 0 0 10px 0;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 11pt;
+            margin: 5px 0;
+        }
+
+        .who-logo {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 12pt;
+            color: #8e44ad;
+            font-weight: bold;
+        }
+
+        .report-meta {
+            background-color: #f4ecf7;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .report-meta table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-meta td {
+            padding: 4px 8px;
+        }
+
+        .report-meta strong {
+            color: #7d3c98;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .section-title {
+            background-color: #8e44ad;
+            color: white;
+            padding: 10px 15px;
+            font-size: 13pt;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .indicator-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #8e44ad;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+            page-break-inside: avoid;
+        }
+
+        .indicator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .indicator-title {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #8e44ad;
+        }
+
+        .indicator-code {
+            background-color: #8e44ad;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+
+        .indicator-value {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .indicator-description {
+            font-size: 9pt;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .indicator-benchmark {
+            background-color: #e8f8f5;
+            border-left: 3px solid #27ae60;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 9pt;
+        }
+
+        .indicator-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 3px;
+            font-size: 9pt;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-excellent {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-good {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-fair {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-poor {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 9pt;
+        }
+
+        th {
+            background-color: #7d3c98;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #8e44ad;
+            padding: 12px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 9pt;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #8e44ad;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+            font-size: 8pt;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .compliance-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+
+        .nhwa-note {
+            background-color: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 9pt;
+        }
+    </style>
+</head>
+<body>
+    <!-- WHO Logo Placeholder -->
+    <div class="who-logo">
+        🌐 WHO National Health Workforce Accounts (NHWA)
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>NHWA Indicators Report</h1>
+        <div class="subtitle">Compliance with WHO Standards</div>
+        <div class="subtitle">National Health Worker Deployment System - Zimbabwe</div>
+    </div>
+
+    <!-- Report Metadata -->
+    <div class="report-meta">
+        <table>
+            <tr>
+                <td><strong>Report Date:</strong> {{ current_date|date:"d M Y" }}</td>
+                <td><strong>Reporting Period:</strong> {{ report.period_start|date:"d M Y" }} to {{ report.period_end|date:"d M Y" }}</td>
+            </tr>
+            <tr>
+                <td><strong>Generated By:</strong> {{ user.get_full_name }}</td>
+                <td><strong>NHWA Framework Version:</strong> 1.0 (2017)</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="section">
+        <div class="section-title">Executive Summary</div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Total Health Workers</div>
+                <div class="stat-value">{{ report.total_workers }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Health Facilities</div>
+                <div class="stat-value">{{ report.total_facilities }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">NHWA Compliance</div>
+                <div class="stat-value" style="font-size: 14pt;">{{ report.compliance_rate|floatformat:1 }}%</div>
+            </div>
+        </div>
+
+        <div class="compliance-box">
+            <strong>Compliance Overview:</strong> Zimbabwe's health workforce data shows {{ report.compliance_rate|floatformat:1 }}% alignment with NHWA indicators.
+            {% if report.compliance_rate >= 80 %}
+                This represents <strong>excellent compliance</strong> with international standards.
+            {% elif report.compliance_rate >= 60 %}
+                This represents <strong>good compliance</strong> with international standards.
+            {% else %}
+                Further improvements needed to reach optimal compliance levels.
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Core NHWA Indicators -->
+    <div class="section">
+        <div class="section-title">Core NHWA Indicators</div>
+
+        <!-- Indicator 1: Health Worker Density -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">1. Health Worker Density</div>
+                <div class="indicator-code">NHWA-001</div>
+            </div>
+            <div class="indicator-description">
+                Number of health workers per 10,000 population
+            </div>
+            <div class="indicator-value">
+                {{ report.hw_density|floatformat:1 }} / 10,000
+            </div>
+            <div class="indicator-benchmark">
+                <strong>WHO Benchmark:</strong> Minimum 23 per 10,000 population (SDG 3.c.1)
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.hw_density_status }}">
+                    {% if report.hw_density >= 23 %}Meets WHO Standard{% elif report.hw_density >= 15 %}Below Standard{% else %}Critically Low{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicator 2: Doctor Density -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">2. Doctor Density</div>
+                <div class="indicator-code">NHWA-002</div>
+            </div>
+            <div class="indicator-description">
+                Number of doctors per 10,000 population
+            </div>
+            <div class="indicator-value">
+                {{ report.doctor_density|floatformat:2 }} / 10,000
+            </div>
+            <div class="indicator-benchmark">
+                <strong>WHO Benchmark:</strong> Minimum 10 per 10,000 population
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.doctor_density_status }}">
+                    {% if report.doctor_density >= 10 %}Meets Standard{% elif report.doctor_density >= 5 %}Below Standard{% else %}Critically Low{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicator 3: Nurse Density -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">3. Nurse/Midwife Density</div>
+                <div class="indicator-code">NHWA-003</div>
+            </div>
+            <div class="indicator-description">
+                Number of nurses and midwives per 10,000 population
+            </div>
+            <div class="indicator-value">
+                {{ report.nurse_density|floatformat:1 }} / 10,000
+            </div>
+            <div class="indicator-benchmark">
+                <strong>WHO Benchmark:</strong> Minimum 13 per 10,000 population
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.nurse_density_status }}">
+                    {% if report.nurse_density >= 13 %}Meets Standard{% elif report.nurse_density >= 8 %}Below Standard{% else %}Critically Low{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicator 4: Distribution Equity -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">4. Geographic Distribution Equity</div>
+                <div class="indicator-code">NHWA-004</div>
+            </div>
+            <div class="indicator-description">
+                Ratio of highest to lowest provincial health worker density
+            </div>
+            <div class="indicator-value">
+                {{ report.distribution_ratio|floatformat:1 }} : 1
+            </div>
+            <div class="indicator-benchmark">
+                <strong>Target:</strong> Ratio less than 3:1 indicates equitable distribution
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.distribution_status }}">
+                    {% if report.distribution_ratio <= 3 %}Equitable{% elif report.distribution_ratio <= 5 %}Moderate Inequity{% else %}High Inequity{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicator 5: Facility Staffing -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">5. Facility Staffing Levels</div>
+                <div class="indicator-code">NHWA-005</div>
+            </div>
+            <div class="indicator-description">
+                Percentage of facilities meeting minimum staffing requirements
+            </div>
+            <div class="indicator-value">
+                {{ report.facility_staffing_pct|floatformat:1 }}%
+            </div>
+            <div class="indicator-benchmark">
+                <strong>Target:</strong> 90% of facilities adequately staffed
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.staffing_status }}">
+                    {% if report.facility_staffing_pct >= 90 %}Excellent{% elif report.facility_staffing_pct >= 75 %}Good{% elif report.facility_staffing_pct >= 60 %}Fair{% else %}Needs Improvement{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicator 6: Vacancy Rate -->
+        <div class="indicator-card">
+            <div class="indicator-header">
+                <div class="indicator-title">6. Health Worker Vacancy Rate</div>
+                <div class="indicator-code">NHWA-006</div>
+            </div>
+            <div class="indicator-description">
+                Percentage of unfilled health worker positions
+            </div>
+            <div class="indicator-value">
+                {{ report.vacancy_rate|floatformat:1 }}%
+            </div>
+            <div class="indicator-benchmark">
+                <strong>Target:</strong> Less than 10% vacancy rate
+            </div>
+            <div>
+                <span class="indicator-status status-{{ report.vacancy_status }}">
+                    {% if report.vacancy_rate <= 10 %}Excellent{% elif report.vacancy_rate <= 20 %}Good{% elif report.vacancy_rate <= 30 %}Fair{% else %}High{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Provincial Breakdown -->
+    <div class="section">
+        <div class="section-title">Provincial NHWA Indicator Performance</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Province</th>
+                    <th style="text-align: center;">HW Density<br/>(per 10k)</th>
+                    <th style="text-align: center;">Doctor Density<br/>(per 10k)</th>
+                    <th style="text-align: center;">Nurse Density<br/>(per 10k)</th>
+                    <th style="text-align: center;">Vacancy Rate<br/>(%)</th>
+                    <th style="text-align: center;">Overall Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for province_data in report.provincial_indicators %}
+                <tr>
+                    <td><strong>{{ province_data.province }}</strong></td>
+                    <td style="text-align: center;">{{ province_data.hw_density|floatformat:1 }}</td>
+                    <td style="text-align: center;">{{ province_data.doctor_density|floatformat:2 }}</td>
+                    <td style="text-align: center;">{{ province_data.nurse_density|floatformat:1 }}</td>
+                    <td style="text-align: center;">{{ province_data.vacancy_rate|floatformat:1 }}%</td>
+                    <td style="text-align: center;">
+                        <span class="indicator-status status-{{ province_data.status_class }}">
+                            {{ province_data.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Trend Analysis -->
+    <div class="section">
+        <div class="section-title">Workforce Trends & Projections</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Indicator</th>
+                    <th style="text-align: center;">Current Value</th>
+                    <th style="text-align: center;">Previous Period</th>
+                    <th style="text-align: center;">Change</th>
+                    <th style="text-align: center;">Trend</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trend in report.trends %}
+                <tr>
+                    <td><strong>{{ trend.indicator }}</strong></td>
+                    <td style="text-align: center;">{{ trend.current_value }}</td>
+                    <td style="text-align: center;">{{ trend.previous_value }}</td>
+                    <td style="text-align: center;">{{ trend.change }}</td>
+                    <td style="text-align: center;">{{ trend.trend_direction }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Key Findings & Recommendations -->
+    <div class="section">
+        <div class="section-title">Key Findings & Strategic Recommendations</div>
+
+        <div class="compliance-box">
+            <strong>Key Findings:</strong>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                <li>National health worker density: <strong>{{ report.hw_density|floatformat:1 }}/10k</strong> (WHO standard: 23/10k)</li>
+                <li>Geographic equity ratio: <strong>{{ report.distribution_ratio|floatformat:1 }}:1</strong> (Target: <3:1)</li>
+                <li>Facility staffing adequacy: <strong>{{ report.facility_staffing_pct|floatformat:1 }}%</strong> (Target: 90%)</li>
+                <li>Overall vacancy rate: <strong>{{ report.vacancy_rate|floatformat:1 }}%</strong> (Target: <10%)</li>
+                <li>NHWA compliance: <strong>{{ report.compliance_rate|floatformat:1 }}%</strong></li>
+            </ul>
+        </div>
+
+        <div class="nhwa-note">
+            <strong>Strategic Recommendations for NHWA Compliance:</strong>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                {% if report.recommendations %}
+                    {% for recommendation in report.recommendations %}
+                    <li>{{ recommendation }}</li>
+                    {% endfor %}
+                {% else %}
+                    <li>Increase health worker production to reach minimum density of 23/10k population</li>
+                    <li>Implement targeted deployment strategies for underserved provinces</li>
+                    <li>Develop retention programs for rural and high-hardship areas</li>
+                    <li>Strengthen health workforce information systems for better NHWA reporting</li>
+                    <li>Align national health workforce planning with NHWA framework</li>
+                    <li>Establish regular NHWA monitoring and evaluation mechanisms</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- NHWA Reporting Note -->
+    <div class="section">
+        <div class="nhwa-note">
+            <strong>About NHWA:</strong> The National Health Workforce Accounts (NHWA) is a framework developed by WHO to provide standardized, comparable data on health workforce across countries. This report aligns with NHWA indicators to support evidence-based health workforce planning and international benchmarking.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>This report was automatically generated by the National Health Worker Deployment System (NHWDS)</p>
+        <p>Ministry of Health and Child Care - Zimbabwe | In partnership with WHO</p>
+        <p>Generated on {{ current_date|date:"d M Y H:i" }} | NHWA Framework Version 1.0 (2017)</p>
+        <p><em>Confidential - For Official Use Only</em></p>
+    </div>
+</body>
+</html>

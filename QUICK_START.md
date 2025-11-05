@@ -1,201 +1,252 @@
-# NHWDS Quick Start Guide
+# NHWDS 2.0 - QUICK START GUIDE
+## Get Your Enhanced System Running Fast
 
-## Running the Application
+This is a condensed version of UPGRADE_INSTRUCTIONS.md. For complete details, see that document.
 
-### 1. Start the Development Server
+---
+
+## OVERVIEW
+
+Transform your NHWDS from good to great in these steps:
+1. Install new dependencies (3 min)
+2. Run database migrations (2 min)
+3. Add view functions (copy/paste provided code)
+4. Configure URLs (copy/paste provided code)
+5. Create templates (copy provided examples)
+6. Test functionality
+
+**Estimated Time: 30-60 minutes**
+
+---
+
+## PREREQUISITES
+
+- Existing NHWDS installation
+- Python 3.10+
+- Admin access
+- Text editor
+
+---
+
+## STEP 1: BACKUP (CRITICAL!)
+
+```bash
+cd "c:\Users\SolTech Hub\Desktop\2025\pending projects\yemurai"
+
+# Backup database
+python manage.py dumpdata > backup.json
+
+# Or if using SQLite
+copy db.sqlite3 db.sqlite3.backup
+```
+
+---
+
+## STEP 2: INSTALL DEPENDENCIES
+
+```bash
+pip install -r requirements.txt
+```
+
+New packages: WeasyPrint, openpyxl, celery, redis, python-dateutil
+
+---
+
+## STEP 3: RUN MIGRATIONS
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+This adds new fields to HealthWorker model and WORKER role to UserProfile.
+
+---
+
+## STEP 4: IMPLEMENTATION CHECKLIST
+
+The following code files need to be added/modified. See **UPGRADE_INSTRUCTIONS.md** for complete code:
+
+### Files Already Created (No action needed):
+- ✅ `nhwds/models.py` - Updated
+- ✅ `nhwds/utils/matching_engine.py` - Enhanced
+- ✅ `nhwds/utils/pdf_export.py` - Created
+- ✅ `nhwds/utils/excel_export.py` - Created
+- ✅ `requirements.txt` - Updated
+
+### Files YOU Need to Modify:
+
+#### A. Add Views (`nhwds/views.py`)
+Add these functions at the end of the file:
+- `quarterly_report_pdf()`
+- `vacancy_analysis_pdf()`
+- `workforce_distribution_pdf()`
+- `nhwa_indicators_pdf()`
+- `quarterly_report_excel()`
+- `vacancy_analysis_excel()`
+- `workforce_distribution_excel()`
+- `nhwa_indicators_excel()`
+- `worker_portal()`
+- `worker_preferences_update()`
+- `audit_trail_export_csv()`
+
+**Full code provided in UPGRADE_INSTRUCTIONS.md Step 6**
+
+#### B. Add URL Patterns (`nhwds_project/urls.py` or `nhwds/urls.py`)
+Add 11 new URL patterns
+
+**Full code provided in UPGRADE_INSTRUCTIONS.md Step 7**
+
+#### C. Create Templates
+
+**New directories needed:**
+```
+nhwds/templates/nhwds/reports/pdf/
+nhwds/templates/nhwds/worker_portal/
+```
+
+**New template files needed:**
+- `pdf/quarterly.html`
+- `pdf/vacancy_analysis.html`
+- `pdf/workforce_distribution.html`
+- `pdf/nhwa_indicators.html`
+- `worker_portal/dashboard.html`
+- `worker_portal/preferences.html`
+
+**Templates to modify:**
+- Update 4 report templates (add export buttons)
+- Update matching results template (add score breakdown)
+- Update audit trail template (add filters and export button)
+- Update base navigation (add worker portal links)
+
+**Full template code provided in UPGRADE_INSTRUCTIONS.md Steps 5 & 8**
+
+---
+
+## STEP 5: VERIFY INSTALLATION
+
 ```bash
 python manage.py runserver
 ```
 
-The server will start at: **http://127.0.0.1:8000/**
+### Test These Features:
 
-### 2. Access the Application
-- **Landing Page:** http://127.0.0.1:8000/
-- **Login:** http://127.0.0.1:8000/login/
+1. **PDF Export:**
+   - Go to any report
+   - Click "Download PDF" button
+   - Verify PDF downloads
 
-## Common Django Commands
+2. **Excel Export:**
+   - Go to any report
+   - Click "Download Excel" button
+   - Verify Excel file opens
 
-### Database Operations
-```bash
-# Create migrations for model changes
-python manage.py makemigrations
+3. **Enhanced Matching:**
+   - Run matching algorithm
+   - Check that scores use new formula
+   - Verify detailed breakdown displays
 
-# Apply migrations to database
-python manage.py migrate
+4. **Worker Portal:**
+   - Create worker account
+   - Login as worker
+   - Access `/worker/portal/`
+   - Update preferences
 
-# Check for migration issues
-python manage.py showmigrations
-```
-
-### User Management
-```bash
-# Create superuser (admin)
-python manage.py createsuperuser
-
-# Access Django admin panel
-# http://127.0.0.1:8000/admin/
-```
-
-### System Checks
-```bash
-# Basic system check
-python manage.py check
-
-# Deployment checks (shows security warnings)
-python manage.py check --deploy
-
-# Validate all endpoints
-python test_endpoints.py
-```
-
-### Data Management
-```bash
-# Open Django shell
-python manage.py shell
-
-# Example: Create a test user with profile
-from django.contrib.auth.models import User
-from nhwds.models import UserProfile
-
-user = User.objects.create_user('username', 'email@example.com', 'password')
-profile = UserProfile.objects.create(
-    user=user,
-    role='ADMIN',
-    province='Harare',
-    phone_number='0771234567'
-)
-```
-
-## Application URLs
-
-### Main Features
-| Feature | URL | Permission Required |
-|---------|-----|---------------------|
-| Dashboard | /dashboard/ | Login |
-| Workers Registry | /workers/ | Login |
-| Facilities | /facilities/ | Login |
-| Vacancies | /vacancies/ | Login |
-| Postings/Transfers | /postings/ | Login |
-| Incentives | /incentives/ | Login |
-| Analytics | /analytics/ | Login |
-| Reports | /reports/ | Login |
-| Audit Trail | /audit/ | Login |
-| Matching Engine | /matching/ | HR/Admin |
-| User Management | /admin/users/ | Admin |
-
-### User Roles
-1. **ADMIN** - Full system access
-2. **HR_OFFICER** - Province/district level management
-3. **FACILITY_MANAGER** - Facility-specific operations
-4. **VIEWER** - Read-only access
-
-## Troubleshooting
-
-### Template Errors
-If you see `TemplateSyntaxError`, check for:
-- Proper spacing in `{% if %}` comparisons: `{% if var == value %}`
-- Closed tags: `{% if %}...{% endif %}`
-- Proper template tag syntax
-
-### Migration Issues
-```bash
-# Reset migrations (CAUTION: development only)
-python manage.py migrate nhwds zero
-python manage.py migrate
-
-# If database is corrupted, delete db.sqlite3 and re-migrate
-python manage.py migrate
-python manage.py createsuperuser
-```
-
-### Server Won't Start
-1. Check if port 8000 is in use
-2. Verify Python version (3.12 required)
-3. Check Django installation: `pip install -r requirements.txt`
-4. Look for syntax errors in Python files
-
-### No Workers/Facilities Show Up
-The system uses role-based filtering. If you don't see data:
-1. Check your user profile role
-2. Verify province/district assignments match data
-3. ADMIN and VIEWER roles see all data
-
-## Testing the Application
-
-### Manual Testing
-1. Create a test user with ADMIN role
-2. Add sample workers via `/workers/create/`
-3. Add sample facilities via `/facilities/create/`
-4. Create vacancies via `/vacancies/create/`
-5. Test matching engine via `/matching/`
-
-### Automated Testing
-```bash
-# Run endpoint validation
-python test_endpoints.py
-
-# Run Django tests (when available)
-python manage.py test
-```
-
-## Key Features
-
-### 1. Worker Management
-- Register health workers
-- Track qualifications and specializations
-- Monitor deployment status
-- Calculate hardship scores
-
-### 2. Facility Management
-- Register healthcare facilities
-- Track facility types and capacity
-- Monitor hardship index
-- Calculate fill rates
-
-### 3. Vacancy Management
-- Post open positions
-- Track required qualifications
-- Monitor vacancy status
-- Analyze critical positions
-
-### 4. Posting/Transfer Workflow
-- Create posting requests
-- Admin review and approval
-- Automatic worker assignment
-- Vacancy status updates
-
-### 5. Matching Engine
-- Automated worker-to-vacancy matching
-- Configurable matching thresholds
-- Considers multiple factors:
-  - Qualification match
-  - Location preferences
-  - Hardship scores
-  - Years of experience
-
-### 6. Reporting
-- Quarterly posting reports
-- Vacancy analysis
-- Workforce distribution
-- NHWA indicators
-- CSV exports
-
-## Getting Help
-
-1. Check the [VALIDATION_REPORT.md](VALIDATION_REPORT.md) for detailed architecture
-2. Review [FIXES_APPLIED.md](FIXES_APPLIED.md) for recent changes
-3. Check Django logs in the console
-4. Review the code documentation in views.py and models.py
-
-## Development Workflow
-
-1. Make changes to code
-2. Run `python manage.py check` to validate
-3. Create migrations if models changed
-4. Test changes manually
-5. Run `python test_endpoints.py` for validation
-6. Commit changes
+5. **Audit Export:**
+   - Go to `/audit/`
+   - Filter by date range
+   - Click "Export CSV"
 
 ---
 
-**Need more help?** Check the Django documentation at https://docs.djangoproject.com/
+## QUICK REFERENCE
+
+### What Changed:
+
+| Component | Change | Impact |
+|-----------|--------|--------|
+| **UserProfile** | Added WORKER role | Workers can now login |
+| **HealthWorker** | Added 5 new fields | Preferences captured |
+| **Matching Algorithm** | Updated weights | 40-25-20-15 formula |
+| **Exports** | Added PDF/Excel | Professional reports |
+| **Audit** | Added CSV export | Better compliance |
+
+### New Files Created:
+- `nhwds/utils/pdf_export.py`
+- `nhwds/utils/excel_export.py`
+- `EVALUATION_REPORT.md`
+- `UPGRADE_INSTRUCTIONS.md`
+- `TRANSFORMATION_SUMMARY.md`
+- `QUICK_START.md` (this file)
+
+### New Features Available:
+1. Worker self-service portal
+2. PDF report export
+3. Excel report export
+4. Enhanced matching with preferences
+5. Score component breakdown
+6. Audit trail CSV export
+7. Date-filtered audit logs
+
+---
+
+## COMMON ISSUES
+
+### "Module not found" errors:
+```bash
+pip install -r requirements.txt --force-reinstall
+```
+
+### Migration errors:
+```bash
+python manage.py migrate --run-syncdb
+```
+
+### Template not found:
+- Check directory structure exactly matches instructions
+- Ensure templates are in correct folders
+
+### PDF generation fails (Windows):
+- Install GTK+ runtime from https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer
+
+### PDF generation fails (Linux):
+```bash
+sudo apt-get install libpango-1.0-0 libpangocairo-1.0-0
+```
+
+---
+
+## NEXT STEPS
+
+After basic installation:
+
+1. Create worker accounts for health workers
+2. Train users on new features
+3. Test with real data
+4. Monitor matching score changes
+5. Gather feedback
+
+For production deployment, see UPGRADE_INSTRUCTIONS.md Step 12.
+
+---
+
+## DOCUMENTATION MAP
+
+- **[QUICK_START.md](QUICK_START.md)** - This file (fast setup)
+- **[UPGRADE_INSTRUCTIONS.md](UPGRADE_INSTRUCTIONS.md)** - Complete step-by-step guide
+- **[TRANSFORMATION_SUMMARY.md](TRANSFORMATION_SUMMARY.md)** - What changed and why
+- **[EVALUATION_REPORT.md](EVALUATION_REPORT.md)** - Full system evaluation
+
+---
+
+## GETTING HELP
+
+Review these documents in order:
+1. Start with this QUICK_START.md
+2. For detailed code, see UPGRADE_INSTRUCTIONS.md
+3. For understanding changes, see TRANSFORMATION_SUMMARY.md
+4. For system overview, see EVALUATION_REPORT.md
+
+---
+
+**Ready to upgrade? Follow the steps above and refer to UPGRADE_INSTRUCTIONS.md for complete code examples!**

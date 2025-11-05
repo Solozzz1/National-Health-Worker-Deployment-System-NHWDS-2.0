@@ -16,14 +16,23 @@ logger = logging.getLogger(__name__)
 
 class MatchingEngine:
     """
-    Algorithm to automatically match available health workers to open vacancies.
-    Scoring formula: score = (0.5 * hardship_compatibility) + (0.3 * facility_hardship) + (0.2 * workload)
+    Enhanced algorithm to automatically match available health workers to open vacancies.
+
+    Scoring formula (updated):
+    score = (0.40 * qualification_match) + (0.25 * experience_score) +
+            (0.20 * hardship_preference) + (0.15 * equity_score) + bonuses
+
+    Bonuses:
+    - Preferred location match: +1.0
+    - Specialization match: +0.5
+    - Facility type preference: +0.5
     """
-    
-    # Weights for scoring algorithm
-    HARDSHIP_WEIGHT = 0.5
-    FACILITY_HARDSHIP_WEIGHT = 0.3
-    WORKLOAD_WEIGHT = 0.2
+
+    # Weights for scoring algorithm (aligned with objectives)
+    QUALIFICATION_WEIGHT = 0.40  # 40% - Qualification alignment
+    EXPERIENCE_WEIGHT = 0.25      # 25% - Experience scoring
+    HARDSHIP_WEIGHT = 0.20        # 20% - Hardship preference
+    EQUITY_WEIGHT = 0.15          # 15% - Equity considerations
     
     def __init__(self):
         self.matches = []
@@ -31,76 +40,145 @@ class MatchingEngine:
     
     def calculate_match_score(self, worker, facility, vacancy):
         """
-        Calculate compatibility score between worker and facility.
-        
+        Calculate compatibility score between worker and facility using enhanced algorithm.
+
         Args:
             worker: HealthWorker instance
             facility: Facility instance
             vacancy: Vacancy instance
-        
+
         Returns:
-            float: Matching score (0-10, higher is better match)
+            dict: {
+                'total_score': float (0-10),
+                'components': {
+                    'qualification': float,
+                    'experience': float,
+                    'hardship': float,
+                    'equity': float,
+                    'bonuses': dict
+                }
+            }
         """
-        # Check qualification match
+        components = {
+            'qualification': 0,
+            'experience': 0,
+            'hardship': 0,
+            'equity': 0,
+            'bonuses': {}
+        }
+
+        # 1. QUALIFICATION MATCH (40%) - Hard constraint + quality scoring
         if worker.qualification != vacancy.required_qualification:
-            return 0.0  # No match if qualifications don't align
-        
-        # Calculate hardship compatibility (higher worker score + higher facility hardship = better)
-        hardship_compatibility = (worker.hardship_score + facility.hardship_index) / 2
-        
-        # Facility hardship component
-        facility_hardship_component = facility.hardship_index
-        
-        # Workload component
-        workload_component = facility.workload_index
-        
-        # Calculate weighted score
-        score = (
-            self.HARDSHIP_WEIGHT * hardship_compatibility +
-            self.FACILITY_HARDSHIP_WEIGHT * facility_hardship_component +
-            self.WORKLOAD_WEIGHT * workload_component
+            return {'total_score': 0.0, 'components': components, 'reason': 'Qualification mismatch'}
+
+        # Perfect qualification match = 10 points * 40% = 4.0
+        components['qualification'] = 10.0 * self.QUALIFICATION_WEIGHT
+
+        # 2. EXPERIENCE SCORE (25%)
+        # Scale: 0-2 years = 3/10, 3-5 years = 6/10, 6-10 years = 8/10, 10+ years = 10/10
+        if worker.years_of_experience >= 10:
+            exp_score = 10.0
+        elif worker.years_of_experience >= 6:
+            exp_score = 8.0
+        elif worker.years_of_experience >= 3:
+            exp_score = 6.0
+        elif worker.years_of_experience >= 1:
+            exp_score = 4.0
+        else:
+            exp_score = 2.0
+
+        components['experience'] = exp_score * self.EXPERIENCE_WEIGHT
+
+        # 3. HARDSHIP PREFERENCE (20%)
+        # Higher worker hardship score + higher facility hardship = better match
+        hardship_score = (worker.hardship_score + facility.hardship_index) / 2
+        components['hardship'] = hardship_score * self.HARDSHIP_WEIGHT
+
+        # 4. EQUITY SCORE (15%)
+        # Prioritize hard-to-reach areas (high hardship facilities)
+        # High hardship facilities get higher equity scores
+        equity_score = facility.hardship_index
+        components['equity'] = equity_score * self.EQUITY_WEIGHT
+
+        # 5. BONUSES (up to +2.0 additional points)
+        total_bonus = 0.0
+
+        # Preferred location match (+1.0 points)
+        if hasattr(worker, 'preferred_province') and worker.preferred_province:
+            if worker.preferred_province == facility.province:
+                components['bonuses']['location_match'] = 1.0
+                total_bonus += 1.0
+        elif worker.province and worker.province == facility.province:
+            # Fallback to current province if preferred not set
+            components['bonuses']['current_location_match'] = 0.5
+            total_bonus += 0.5
+
+        # Specialization match (+0.5 points)
+        if worker.specialization and vacancy.required_specialization:
+            if worker.specialization.lower() == vacancy.required_specialization.lower():
+                components['bonuses']['specialization_match'] = 0.5
+                total_bonus += 0.5
+
+        # Facility type preference match (+0.5 points)
+        if hasattr(worker, 'preferred_facility_type') and worker.preferred_facility_type:
+            if worker.preferred_facility_type == facility.facility_type:
+                components['bonuses']['facility_type_match'] = 0.5
+                total_bonus += 0.5
+
+        # Relocation willingness bonus (for distant assignments)
+        if hasattr(worker, 'willing_to_relocate'):
+            if worker.willing_to_relocate and facility.province != worker.province:
+                components['bonuses']['relocation_willingness'] = 0.2
+                total_bonus += 0.2
+
+        # Calculate total score
+        total_score = (
+            components['qualification'] +
+            components['experience'] +
+            components['hardship'] +
+            components['equity'] +
+            total_bonus
         )
-        
-        # Bonus for experience
-        if worker.years_of_experience > 5:
-            score += 0.5
-        
-        # Bonus for location preference match
-        if worker.province and worker.province == facility.province:
-            score += 0.3
-        
-        return round(score, 2)
+
+        return {
+            'total_score': round(total_score, 2),
+            'components': components,
+            'reason': 'Valid match'
+        }
     
     def find_best_match_for_vacancy(self, vacancy):
         """
         Find the best available worker for a given vacancy.
-        
+
         Args:
             vacancy: Vacancy instance
-        
+
         Returns:
-            tuple: (best_worker, score) or (None, 0) if no match found
+            tuple: (best_worker, score_data) or (None, None) if no match found
+            score_data format: {'total_score': float, 'components': dict, 'reason': str}
         """
         # Get all available workers with matching qualification
         available_workers = HealthWorker.objects.filter(
             status='AVAILABLE',
             qualification=vacancy.required_qualification
         )
-        
+
         if not available_workers.exists():
-            return None, 0
-        
+            return None, None
+
         best_worker = None
-        best_score = 0
-        
+        best_score_data = None
+        best_total_score = 0
+
         for worker in available_workers:
-            score = self.calculate_match_score(worker, vacancy.facility, vacancy)
-            
-            if score > best_score:
-                best_score = score
+            score_data = self.calculate_match_score(worker, vacancy.facility, vacancy)
+
+            if score_data['total_score'] > best_total_score:
+                best_total_score = score_data['total_score']
                 best_worker = worker
-        
-        return best_worker, best_score
+                best_score_data = score_data
+
+        return best_worker, best_score_data
     
     def generate_posting_id(self):
         """Generate unique posting ID."""
@@ -111,36 +189,37 @@ class MatchingEngine:
     def run_matching_algorithm(self, min_score_threshold=3.0):
         """
         Run the matching algorithm for all open vacancies.
-        
+
         Args:
             min_score_threshold: Minimum score required for a match (default: 3.0)
-        
+
         Returns:
-            dict: Results containing matches and statistics
+            dict: Results containing matches with detailed scoring and statistics
         """
         self.matches = []
         self.unmatched_vacancies = []
-        
+
         # Get all open vacancies
         open_vacancies = Vacancy.objects.filter(status='OPEN').select_related('facility')
-        
+
         logger.info(f"Starting matching algorithm for {open_vacancies.count()} open vacancies")
-        
+
         for vacancy in open_vacancies:
-            worker, score = self.find_best_match_for_vacancy(vacancy)
-            
-            if worker and score >= min_score_threshold:
+            worker, score_data = self.find_best_match_for_vacancy(vacancy)
+
+            if worker and score_data and score_data['total_score'] >= min_score_threshold:
                 self.matches.append({
                     'vacancy': vacancy,
                     'worker': worker,
                     'facility': vacancy.facility,
-                    'score': score
+                    'score': score_data['total_score'],
+                    'score_components': score_data['components']  # Store detailed breakdown
                 })
-                logger.info(f"Match found: {worker.name} -> {vacancy.facility.name} (Score: {score})")
+                logger.info(f"Match found: {worker.name} -> {vacancy.facility.name} (Score: {score_data['total_score']})")
             else:
                 self.unmatched_vacancies.append(vacancy)
                 logger.warning(f"No suitable match found for vacancy: {vacancy.vacancy_id}")
-        
+
         results = {
             'total_vacancies': open_vacancies.count(),
             'matches_found': len(self.matches),
@@ -149,7 +228,7 @@ class MatchingEngine:
             'matches': self.matches,
             'unmatched': self.unmatched_vacancies
         }
-        
+
         return results
     
     def create_postings_from_matches(self, user, auto_approve=False):

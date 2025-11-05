@@ -5,3 +5,16 @@ Pillow==10.1.0
 django-crispy-forms==2.1
 crispy-bootstrap4==2.0
 
+# PDF Generation
+WeasyPrint==60.1
+
+# Excel Export
+openpyxl==3.1.2
+
+# Email and Notifications
+celery==5.3.4
+redis==5.0.1
+
+# Additional utilities
+python-dateutil==2.8.2
+

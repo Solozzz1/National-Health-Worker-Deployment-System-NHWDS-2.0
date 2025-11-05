@@ -1487,6 +1487,233 @@ def export_facilities_csv(request):
             round(facility.fill_rate, 2),
             facility.vacancy_count
         ])
-    
+
+    return response
+
+
+# ============================================================================
+# PDF & EXCEL EXPORT VIEWS (Version 2.0)
+# ============================================================================
+
+from .utils.pdf_export import PDFExporter
+from .utils.excel_export import ExcelExporter
+
+# PDF Exports
+@login_required
+def quarterly_report_pdf(request):
+    """Export quarterly report as PDF."""
+    quarter_start = request.GET.get('start_date')
+    quarter_end = request.GET.get('end_date')
+
+    if not quarter_start or not quarter_end:
+        quarter_end = timezone.now()
+        quarter_start = quarter_end - timedelta(days=90)
+    else:
+        quarter_start = datetime.strptime(quarter_start, '%Y-%m-%d')
+        quarter_end = datetime.strptime(quarter_end, '%Y-%m-%d')
+
+    generator = ReportGenerator()
+    report = generator.generate_quarterly_posting_report(quarter_start, quarter_end)
+
+    exporter = PDFExporter()
+    return exporter.generate_quarterly_report_pdf(report, quarter_start, quarter_end)
+
+
+@login_required
+def vacancy_analysis_pdf(request):
+    """Export vacancy analysis as PDF."""
+    generator = ReportGenerator()
+    report = generator.generate_vacancy_analysis_report()
+
+    exporter = PDFExporter()
+    return exporter.generate_vacancy_analysis_pdf(report)
+
+
+@login_required
+def workforce_distribution_pdf(request):
+    """Export workforce distribution as PDF."""
+    generator = ReportGenerator()
+    report = generator.generate_workforce_distribution_report()
+
+    exporter = PDFExporter()
+    return exporter.generate_workforce_distribution_pdf(report)
+
+
+@login_required
+def nhwa_indicators_pdf(request):
+    """Export NHWA indicators as PDF."""
+    generator = ReportGenerator()
+    report = generator.generate_nhwa_indicators_report()
+
+    exporter = PDFExporter()
+    return exporter.generate_nhwa_indicators_pdf(report)
+
+
+# Excel Exports
+@login_required
+def quarterly_report_excel(request):
+    """Export quarterly report as Excel."""
+    quarter_start = request.GET.get('start_date')
+    quarter_end = request.GET.get('end_date')
+
+    if not quarter_start or not quarter_end:
+        quarter_end = timezone.now()
+        quarter_start = quarter_end - timedelta(days=90)
+    else:
+        quarter_start = datetime.strptime(quarter_start, '%Y-%m-%d')
+        quarter_end = datetime.strptime(quarter_end, '%Y-%m-%d')
+
+    generator = ReportGenerator()
+    report = generator.generate_quarterly_posting_report(quarter_start, quarter_end)
+
+    exporter = ExcelExporter()
+    return exporter.generate_quarterly_report_excel(report, quarter_start, quarter_end)
+
+
+@login_required
+def vacancy_analysis_excel(request):
+    """Export vacancy analysis as Excel."""
+    generator = ReportGenerator()
+    report = generator.generate_vacancy_analysis_report()
+
+    exporter = ExcelExporter()
+    return exporter.generate_vacancy_analysis_excel(report)
+
+
+@login_required
+def workforce_distribution_excel(request):
+    """Export workforce distribution as Excel."""
+    generator = ReportGenerator()
+    report = generator.generate_workforce_distribution_report()
+
+    exporter = ExcelExporter()
+    return exporter.generate_workforce_distribution_excel(report)
+
+
+@login_required
+def nhwa_indicators_excel(request):
+    """Export NHWA indicators as Excel."""
+    generator = ReportGenerator()
+    report = generator.generate_nhwa_indicators_report()
+
+    exporter = ExcelExporter()
+    return exporter.generate_nhwa_indicators_excel(report)
+
+
+# ============================================================================
+# WORKER PORTAL (Self-Service for Health Workers)
+# ============================================================================
+
+@login_required
+@role_required('WORKER')
+def worker_portal(request):
+    """Worker self-service portal dashboard."""
+    try:
+        worker = request.user.worker_profile
+    except AttributeError:
+        messages.error(request, 'Worker profile not found. Please contact administrator.')
+        return redirect('dashboard')
+
+    # Get worker's postings
+    postings = worker.postings.all().order_by('-date_posted')[:10]
+
+    # Get current assignment
+    current_facility = worker.current_facility
+
+    # Get available incentives
+    incentives = worker.incentives.filter(is_active=True)
+
+    context = {
+        'worker': worker,
+        'postings': postings,
+        'current_facility': current_facility,
+        'incentives': incentives,
+    }
+
+    return render(request, 'nhwds/worker_portal/dashboard.html', context)
+
+
+@login_required
+@role_required('WORKER')
+def worker_preferences_update(request):
+    """Update worker preferences for matching algorithm."""
+    try:
+        worker = request.user.worker_profile
+    except AttributeError:
+        messages.error(request, 'Worker profile not found.')
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        worker.preferred_province = request.POST.get('preferred_province', '')
+        worker.preferred_district = request.POST.get('preferred_district', '')
+        worker.willing_to_relocate = request.POST.get('willing_to_relocate') == 'on'
+        worker.preferred_facility_type = request.POST.get('preferred_facility_type', '')
+        worker.hardship_score = float(request.POST.get('hardship_score', worker.hardship_score))
+        worker.save()
+
+        ip = get_user_ip(request)
+        log_action(request.user, 'UPDATE', f'HealthWorker: {worker.worker_id}',
+                  'Worker updated preferences', ip)
+
+        messages.success(request, 'Your preferences have been updated successfully!')
+        return redirect('worker_portal')
+
+    context = {
+        'worker': worker,
+        'provinces': PROVINCES,
+        'facility_types': Facility.FACILITY_TYPES,
+    }
+
+    return render(request, 'nhwds/worker_portal/preferences.html', context)
+
+
+# ============================================================================
+# ENHANCED AUDIT TRAIL EXPORT
+# ============================================================================
+
+@login_required
+def audit_trail_export_csv(request):
+    """Export audit trail to CSV with filtering."""
+    logs = AuditTrail.objects.all().select_related('user').order_by('-timestamp')
+
+    # Apply filters
+    action_filter = request.GET.get('action')
+    user_filter = request.GET.get('user')
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+
+    if action_filter:
+        logs = logs.filter(action_type=action_filter)
+    if user_filter:
+        logs = logs.filter(user__username=user_filter)
+    if start_date:
+        logs = logs.filter(timestamp__gte=datetime.strptime(start_date, '%Y-%m-%d'))
+    if end_date:
+        logs = logs.filter(timestamp__lte=datetime.strptime(end_date, '%Y-%m-%d'))
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="audit_trail.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'Audit ID', 'Timestamp', 'User', 'Action Type', 'Target Record',
+        'Details', 'IP Address'
+    ])
+
+    for log in logs:
+        writer.writerow([
+            log.audit_id,
+            log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            log.user.username if log.user else 'System',
+            log.get_action_type_display(),
+            log.target_record,
+            log.details,
+            log.ip_address or 'N/A'
+        ])
+
+    ip = get_user_ip(request)
+    log_action(request.user, 'EXPORT', 'Audit Trail CSV',
+              f'Exported {logs.count()} audit log records', ip)
+
     return response
 

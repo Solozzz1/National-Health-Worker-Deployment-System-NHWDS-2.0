@@ -9,12 +9,13 @@ from django.dispatch import receiver
 class UserProfile(models.Model):
     """
     Extended user profile for role-based access control.
-    Roles: Admin, HR Officer, Facility Manager, Viewer
+    Roles: Admin, HR Officer, Facility Manager, Worker, Viewer
     """
     ROLE_CHOICES = [
         ('ADMIN', 'Admin (MOHCC Head Office)'),
         ('HR_OFFICER', 'Provincial/District HR Officer'),
         ('FACILITY_MANAGER', 'Facility Manager'),
+        ('WORKER', 'Health Worker'),
         ('VIEWER', 'System Viewer/Analyst'),
     ]
     
@@ -140,11 +141,26 @@ class HealthWorker(models.Model):
         help_text="Worker's tolerance for hardship (0-10, higher = more willing)"
     )
     years_of_experience = models.IntegerField(default=0)
-    
+
+    # Worker preferences (for matching algorithm)
+    preferred_province = models.CharField(max_length=100, blank=True, null=True,
+                                         help_text="Preferred province for deployment")
+    preferred_district = models.CharField(max_length=100, blank=True, null=True,
+                                         help_text="Preferred district for deployment")
+    willing_to_relocate = models.BooleanField(default=True,
+                                              help_text="Willing to relocate to different province")
+    preferred_facility_type = models.CharField(max_length=30, blank=True, null=True,
+                                               help_text="Preferred type of facility")
+
+    # Link to user account (for worker portal access)
+    user_account = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, blank=True,
+                                       related_name='worker_profile',
+                                       help_text="User account for worker portal access")
+
     # Contact information
     email = models.EmailField(blank=True, null=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
