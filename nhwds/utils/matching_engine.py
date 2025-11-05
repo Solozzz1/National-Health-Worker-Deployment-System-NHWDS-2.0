@@ -8,7 +8,7 @@ Implements algorithm to match health workers to facility vacancies based on:
 
 from django.db.models import Q
 from ..models import HealthWorker, Facility, Vacancy, Posting
-from datetime import datetime
+from django.utils import timezone
 import logging
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ class MatchingEngine:
         self.matches = []
         self.unmatched_vacancies = []
     
-    def calculate_match_score(self, worker, facility, vacancy):
+    def calculate_match_score_details(self, worker, facility, vacancy):
         """
         Calculate compatibility score between worker and facility using enhanced algorithm.
 
@@ -145,10 +145,18 @@ class MatchingEngine:
             'components': components,
             'reason': 'Valid match'
         }
-    
-    def find_best_match_for_vacancy(self, vacancy):
+
+    def calculate_match_score(self, worker, facility, vacancy):
         """
-        Find the best available worker for a given vacancy.
+        Backward-compatible API returning just the float score.
+        Tests expect a numeric score, while internal engine uses detailed dicts.
+        """
+        details = self.calculate_match_score_details(worker, facility, vacancy)
+        return details['total_score']
+    
+    def find_best_match_details_for_vacancy(self, vacancy):
+        """
+        Find the best available worker for a given vacancy, returning detailed score data.
 
         Args:
             vacancy: Vacancy instance
@@ -171,7 +179,7 @@ class MatchingEngine:
         best_total_score = 0
 
         for worker in available_workers:
-            score_data = self.calculate_match_score(worker, vacancy.facility, vacancy)
+            score_data = self.calculate_match_score_details(worker, vacancy.facility, vacancy)
 
             if score_data['total_score'] > best_total_score:
                 best_total_score = score_data['total_score']
@@ -179,10 +187,20 @@ class MatchingEngine:
                 best_score_data = score_data
 
         return best_worker, best_score_data
+
+    def find_best_match_for_vacancy(self, vacancy):
+        """
+        Backward-compatible version returning (best_worker, best_score_float).
+        Tests expect a numeric score.
+        """
+        best_worker, score_data = self.find_best_match_details_for_vacancy(vacancy)
+        if score_data is None:
+            return best_worker, None
+        return best_worker, score_data['total_score']
     
     def generate_posting_id(self):
         """Generate unique posting ID."""
-        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = timezone.now().strftime('%Y%m%d%H%M%S')
         count = Posting.objects.count() + 1
         return f"POST{timestamp}{count:04d}"
     
@@ -205,7 +223,7 @@ class MatchingEngine:
         logger.info(f"Starting matching algorithm for {open_vacancies.count()} open vacancies")
 
         for vacancy in open_vacancies:
-            worker, score_data = self.find_best_match_for_vacancy(vacancy)
+            worker, score_data = self.find_best_match_details_for_vacancy(vacancy)
 
             if worker and score_data and score_data['total_score'] >= min_score_threshold:
                 self.matches.append({
@@ -262,7 +280,7 @@ class MatchingEngine:
             
             if auto_approve:
                 posting.approved_by = user
-                posting.date_approved = datetime.now()
+                posting.date_approved = timezone.now()
                 posting.save()
             
             created_postings.append(posting)

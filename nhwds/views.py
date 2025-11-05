@@ -108,6 +108,34 @@ def apply_user_data_filters(queryset, user, model_type='facility'):
         return queryset
 
 
+def user_can_view_object(user, obj, model_type='facility'):
+    try:
+        profile = user.profile
+        role = profile.role
+        if role in ['ADMIN', 'VIEWER'] or user.is_superuser:
+            return True
+        province = getattr(obj, 'province', None)
+        district = getattr(obj, 'district', None)
+        if model_type in ['posting', 'vacancy']:
+            facility = getattr(obj, 'facility', None)
+            if facility is not None:
+                province = getattr(facility, 'province', None)
+                district = getattr(facility, 'district', None)
+        if role == 'HR_OFFICER':
+            if profile.province and province != profile.province:
+                return False
+            if profile.district and district and district != profile.district:
+                return False
+            return True
+        if role == 'FACILITY_MANAGER':
+            if profile.province and province != profile.province:
+                return False
+            return True
+        return True
+    except AttributeError:
+        return True
+
+
 # ============================================================================
 # AUTHENTICATION VIEWS
 # ============================================================================
@@ -802,6 +830,9 @@ def worker_list(request):
 def worker_detail(request, worker_id):
     """View details of a specific health worker."""
     worker = get_object_or_404(HealthWorker, worker_id=worker_id)
+    if not user_can_view_object(request.user, worker, 'worker'):
+        messages.error(request, 'You do not have permission to view this worker.')
+        return redirect('dashboard')
     postings = worker.postings.all().order_by('-date_posted')[:10]
     incentives = worker.incentives.all().order_by('-date_applied')
     
@@ -924,6 +955,9 @@ def facility_list(request):
 def facility_detail(request, facility_id):
     """View details of a specific facility."""
     facility = get_object_or_404(Facility, facility_id=facility_id)
+    if not user_can_view_object(request.user, facility, 'facility'):
+        messages.error(request, 'You do not have permission to view this facility.')
+        return redirect('dashboard')
     staff = facility.current_staff.all()
     vacancies = facility.vacancies.filter(status='OPEN')
     recent_postings = facility.postings.all().order_by('-date_posted')[:10]
@@ -1088,6 +1122,9 @@ def posting_create(request):
 def posting_detail(request, posting_id):
     """View posting details."""
     posting = get_object_or_404(Posting, posting_id=posting_id)
+    if not user_can_view_object(request.user, posting, 'posting'):
+        messages.error(request, 'You do not have permission to view this posting.')
+        return redirect('dashboard')
     
     context = {
         'posting': posting,

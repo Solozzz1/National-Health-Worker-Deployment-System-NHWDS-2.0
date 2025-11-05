@@ -58,11 +58,11 @@ class RoleBasedPermissionMiddleware:
             # Audit and reports
             'audit_trail': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
             'audit_trail_export_csv': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            'report_dashboard': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            'report_quarterly': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            'report_vacancy_analysis': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            'report_workforce_distribution': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
-            'report_nhwa_indicators': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'reports_dashboard': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'quarterly_report': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'vacancy_analysis': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'workforce_distribution': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'nhwa_indicators': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
 
             # PDF & Excel Exports (Version 2.0)
             'quarterly_report_pdf': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
@@ -80,6 +80,15 @@ class RoleBasedPermissionMiddleware:
 
             # Facility Manager specific
             'facility_manager_dashboard': ['FACILITY_MANAGER', 'ADMIN'],
+
+            # Export endpoints
+            'export_postings': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'export_workers': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+            'export_facilities': ['ADMIN', 'HR_OFFICER', 'VIEWER'],
+
+            # User CSV actions
+            'user_export_csv': ['ADMIN'],
+            'user_import_csv': ['ADMIN'],
         }
     
     def __call__(self, request):

@@ -2,6 +2,7 @@ from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from django.urls import reverse
 from datetime import datetime, timedelta
+from django.utils import timezone
 from .models import (
     HealthWorker, Facility, Vacancy, Posting,
     Incentive, UserProfile, AuditTrail
@@ -379,7 +380,7 @@ class IntegrationTestCase(TestCase):
         # Approve posting
         posting.status = 'APPROVED'
         posting.approved_by = self.admin
-        posting.date_approved = datetime.now()
+        posting.date_approved = timezone.now()
         posting.save()
         
         # Update worker status

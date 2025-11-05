@@ -8,23 +8,30 @@ from django.http import HttpResponse
 import tempfile
 import os
 
-# Try to import WeasyPrint, but make it optional
-try:
-    from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
-    WEASYPRINT_AVAILABLE = True
-except (ImportError, OSError) as e:
-    # WeasyPrint not available (missing GTK libs on Windows or not installed)
-    WEASYPRINT_AVAILABLE = False
-    HTML = None
-    CSS = None
-    FontConfiguration = None
+# Defer WeasyPrint import to runtime to avoid startup warnings on Windows
+WEASYPRINT_AVAILABLE = None
+HTML = None
+CSS = None
+FontConfiguration = None
+
+def _ensure_weasyprint():
+    """Lazily import WeasyPrint and set availability flag."""
+    global WEASYPRINT_AVAILABLE, HTML, CSS, FontConfiguration
+    if WEASYPRINT_AVAILABLE is None:
+        try:
+            from weasyprint import HTML as _HTML, CSS as _CSS
+            from weasyprint.text.fonts import FontConfiguration as _FontConfiguration
+            HTML, CSS, FontConfiguration = _HTML, _CSS, _FontConfiguration
+            WEASYPRINT_AVAILABLE = True
+        except (ImportError, OSError):
+            WEASYPRINT_AVAILABLE = False
 
 
 class PDFExporter:
     """Generate PDF reports from Django templates."""
 
     def __init__(self):
+        _ensure_weasyprint()
         if WEASYPRINT_AVAILABLE:
             self.font_config = FontConfiguration()
         else:
@@ -42,6 +49,8 @@ class PDFExporter:
         Returns:
             HttpResponse with PDF content
         """
+        if not WEASYPRINT_AVAILABLE:
+            _ensure_weasyprint()
         if not WEASYPRINT_AVAILABLE:
             # Return error response if WeasyPrint is not available
             response = HttpResponse(
