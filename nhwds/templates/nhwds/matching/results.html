@@ -70,13 +70,18 @@
                     <tr>
                         <td><a href="{% url 'worker_detail' match.worker.worker_id %}">{{ match.worker.name }}</a></td>
                         <td>{{ match.worker.get_qualification_display }}</td>
-                        <td><a href="{% url 'facility_detail' match.facility.facility_id %}">{{ match.facility.name
-                                }}</a></td>
-                        <td>{{ match.facility.province }}</td>
-                        <td><span class="badge bg-info">{{ match.score }}/10</span></td>
+                        <td>
+                            {% if match.facility %}
+                            <a href="{% url 'facility_detail' match.facility.facility_id %}">{{ match.facility.name }}</a>
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ match.facility.province|default:"N/A" }}</td>
+                        <td><span class="badge bg-info">{{ match.score|floatformat:2 }}/10</span></td>
                         <td>
                             {% for posting in results.postings %}
-                            {% if posting.worker == match.worker and posting.facility == match.facility %}
+                            {% if posting.worker.worker_id == match.worker.worker_id and posting.facility.facility_id == match.facility.facility_id %}
                             <a href="{% url 'posting_detail' posting.posting_id %}">{{ posting.posting_id }}</a>
                             {% endif %}
                             {% endfor %}

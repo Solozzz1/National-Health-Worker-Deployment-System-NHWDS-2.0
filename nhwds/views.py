@@ -1137,7 +1137,10 @@ def posting_detail(request, posting_id):
 @admin_required
 def posting_review(request, posting_id):
     """Review and approve/reject a posting (admin only)."""
-    posting = get_object_or_404(Posting, posting_id=posting_id)
+    posting = get_object_or_404(
+        Posting.objects.select_related('worker', 'facility', 'vacancy'),
+        posting_id=posting_id
+    )
     
     if request.method == 'POST':
         action = request.POST.get('action')
