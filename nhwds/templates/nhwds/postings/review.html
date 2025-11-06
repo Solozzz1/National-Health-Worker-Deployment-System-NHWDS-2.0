@@ -48,7 +48,7 @@
 
 {% block content %}
 <h1 class="page-title">
-    <i class="bi bi-check2-square"></i> Review Posting [UPDATED v2]
+    <i class="bi bi-check2-square"></i> Review Posting
 </h1>
 
 <div class="row">
@@ -62,13 +62,10 @@
                 <p><strong>Worker:</strong> {{ posting.worker.name }} ({{ posting.worker.get_qualification_display }})
                 </p>
                 <p><strong>Facility:</strong> {{ posting.facility.name }} ({{ posting.facility.province }})</p>
-                <p><strong>Facility Hardship Index:</strong> <span class="badge bg-warning">{{
-                        posting.facility.hardship_index|floatformat:2 }}/10</span></p>
-                <p><strong>Worker Hardship Score:</strong> <span class="badge bg-info">{{ posting.worker.hardship_score|floatformat:2
-                        }}/10</span></p>
+                <p><strong>Facility Hardship Index:</strong> <span class="badge bg-warning">{{ posting.facility.hardship_index|floatformat:2 }}/10</span></p>
+                <p><strong>Worker Hardship Score:</strong> <span class="badge bg-info">{{ posting.worker.hardship_score|floatformat:2 }}/10</span></p>
                 {% if posting.matching_score %}
-                <p><strong>Matching Score:</strong> <span class="badge bg-success">{{ posting.matching_score|floatformat:2
-                        }}/10</span></p>
+                <p><strong>Matching Score:</strong> <span class="badge bg-success">{{ posting.matching_score|floatformat:2 }}/10</span></p>
                 {% endif %}
                 {% if posting.notes %}
                 <p><strong>Notes:</strong> {{ posting.notes }}</p>
