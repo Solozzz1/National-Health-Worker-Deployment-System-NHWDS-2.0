@@ -101,16 +101,13 @@
     <div class="card-body">
         <div class="row">
             <div class="col-md-4">
-                <p><strong>Average Score:</strong> <span class="badge bg-primary">{{
-                        results.statistics.average_score|floatformat:2 }}/10</span></p>
+                <p><strong>Average Score:</strong> <span class="badge bg-primary">{{ results.statistics.average_score|floatformat:2 }}/10</span></p>
             </div>
             <div class="col-md-4">
-                <p><strong>Highest Score:</strong> <span class="badge bg-success">{{ results.statistics.highest_score
-                        }}/10</span></p>
+                <p><strong>Highest Score:</strong> <span class="badge bg-success">{{ results.statistics.highest_score|floatformat:2 }}/10</span></p>
             </div>
             <div class="col-md-4">
-                <p><strong>Lowest Score:</strong> <span class="badge bg-warning">{{ results.statistics.lowest_score
-                        }}/10</span></p>
+                <p><strong>Lowest Score:</strong> <span class="badge bg-warning">{{ results.statistics.lowest_score|floatformat:2 }}/10</span></p>
             </div>
         </div>
     </div>
